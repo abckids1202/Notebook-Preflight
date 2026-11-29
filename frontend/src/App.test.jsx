@@ -51,7 +51,7 @@ describe("synthetic review workflow", () => {
 
     expect(await screen.findByText("AI assistance is off")).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Choose a synthetic example"), "SYN-001");
-    await user.click(screen.getByRole("button", { name: "Load" }));
+    await user.click(screen.getByRole("button", { name: "Load fixture" }));
     expect(await screen.findByText(/SYN-001 loaded as a synthetic practice case/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Run checks/ }));
 
@@ -80,9 +80,68 @@ describe("synthetic review workflow", () => {
     const user = userEvent.setup({ applyAccept: false });
     render(<App />);
     await screen.findByText("AI assistance is off");
+    await user.click(screen.getByRole("button", { name: "Local synthetic files" }));
+    await user.click(screen.getByLabelText(/I confirm every file I select here is synthetic/));
     const wrongFile = new File(["not a notebook"], "notes.txt", { type: "text/plain" });
     await user.upload(screen.getByLabelText("Select notebook file"), wrongFile);
     expect(await screen.findByRole("alert")).toHaveTextContent("Notebook must use the .ipynb file format.");
     expect(screen.getByRole("button", { name: /Run checks/ })).toBeDisabled();
+  });
+
+  it("keeps local-file review separate and requires synthetic confirmation before file selection", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("AI assistance is off");
+
+    expect(screen.getByRole("button", { name: "Synthetic fixture demo" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByLabelText("Select notebook file")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Local synthetic files" }));
+    expect(screen.queryByLabelText("Choose a synthetic example")).not.toBeInTheDocument();
+    const notebookInput = screen.getByLabelText("Select notebook file");
+    expect(notebookInput).toBeDisabled();
+
+    await user.click(screen.getByLabelText(/I confirm every file I select here is synthetic/));
+    expect(notebookInput).toBeEnabled();
+  });
+
+  it("discards a local file read that finishes after synthetic confirmation is withdrawn", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("AI assistance is off");
+    await user.click(screen.getByRole("button", { name: "Local synthetic files" }));
+    const confirmation = screen.getByLabelText(/I confirm every file I select here is synthetic/);
+    await user.click(confirmation);
+
+    let finishRead;
+    const pendingText = new Promise((resolve) => { finishRead = resolve; });
+    const notebookFile = new File(["pending"], "pending.ipynb", { type: "application/json" });
+    Object.defineProperty(notebookFile, "text", { value: vi.fn(() => pendingText) });
+    await user.upload(screen.getByLabelText("Select notebook file"), notebookFile);
+
+    await user.click(confirmation);
+    await user.click(confirmation);
+    finishRead(notebookText);
+
+    expect(await screen.findByText("Select a notebook")).toBeInTheDocument();
+    expect(screen.queryByText("pending.ipynb")).not.toBeInTheDocument();
+  });
+
+  it("requires a separate per-review opt-in when a provider is configured", async () => {
+    api.getHealth.mockResolvedValue({ ok: true, ai_configured: true });
+    const user = userEvent.setup();
+    render(<App />);
+    const consent = await screen.findByLabelText(/Optional AI explanation/);
+    expect(consent).not.toBeChecked();
+
+    await user.selectOptions(screen.getByLabelText("Choose a synthetic example"), "SYN-001");
+    await user.click(screen.getByRole("button", { name: "Load fixture" }));
+    await user.click(screen.getByRole("button", { name: /Run checks/ }));
+    expect(api.reviewSubmission).toHaveBeenLastCalledWith(expect.objectContaining({ ai_opt_in: false }));
+
+    await user.click(consent);
+    expect(screen.getByText("Optional AI explanation — on for this review")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Run checks/ }));
+    expect(api.reviewSubmission).toHaveBeenLastCalledWith(expect.objectContaining({ ai_opt_in: true }));
   });
 });

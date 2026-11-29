@@ -7,7 +7,7 @@
 
 Notebook Preflight is a functioning **local synthetic MVP** that demonstrates a narrow technical workflow: parse a notebook as data, compare supplied output to explicit synthetic profile values, show limited static signals with evidence, record temporary coach decisions, and export a report. The default deterministic path does not execute notebook code or require an external provider.
 
-The project is **not production-ready and not customer-validated**. The selectable profile and fixtures are synthetic; the file picker can still accept arbitrary notebook/CSV files despite the synthetic-only warning; optional AI may send excerpts to a configured external provider; and there is no official competition profile, external security review, real-user pilot, or demand evidence. The defensible status sentence is:
+The project is **not production-ready and not customer-validated**. The selectable profile and fixtures are synthetic; a separate local-file mode requires a synthetic-only acknowledgement but cannot verify selected contents; optional AI may send redacted excerpts to a configured external provider after explicit opt-in; and there is no official competition profile, external security review, real-user pilot, or demand evidence. The defensible status sentence is:
 
 > **Technical feasibility assessed on synthetic fixtures; customer demand not validated.**
 
@@ -17,7 +17,7 @@ Interviews and outreach were skipped by founder preference. Demand, use, buyer i
 
 | Area | Current contents and role |
 |---|---|
-| Frontend | `frontend/src/App.jsx`, `api.js`, and `report.js`: React user flow, calls to the local API, findings/dispositions, HTML/JSON downloads. Vite configuration and tests are in `frontend/`. |
+| Frontend | `frontend/src/App.jsx`, `api.js`, and `report.js`: React UI defaults to a built-in fixture demo with no file picker; a separate local-file mode requires a synthetic-only acknowledgement before enabling file selection. Findings/dispositions and HTML/JSON downloads are supported. Vite configuration and tests are in `frontend/`. |
 | Backend | `backend/app.py`: FastAPI routes, loopback/request bounds, synthetic profile/fixture loading, review endpoint, optional provider wiring. `backend/checks.py`: notebook parsing and exact/static checks. `backend/ai_provider.py`: opt-in explanation transport and response filtering. |
 | Tests | Python tests cover checks, API/loopback boundaries, fixtures, no-execution guard, AI filtering. Frontend tests cover the app/report modules. |
 | Synthetic data | `benchmarks/synthetic-v1/` and `benchmarks/synthetic-v2/`. The current v2 corpus has 28 `SYN-###` cases, per-case expected output, and saved deterministic baseline reports. |
@@ -25,13 +25,13 @@ Interviews and outreach were skipped by founder preference. Demand, use, buyer i
 | Planning and evidence | PRD, workflow, architecture, roadmap, privacy/security, quality plan, customer-discovery notes, public evidence register, and coding-agent constraints. |
 | Packaging | `frontend/package-lock.json` exists. Python dependencies are specified with version ranges in requirements files, not a pinned lock. `.gitignore` is present. |
 
-`git rev-parse --show-toplevel` did not find a Git worktree at the project path. There is no repository history or commit baseline available for this assessment. No CI workflow was found in the inspected project files.
+This hardening stage initialized a local Git repository without changing existing project files and created baseline commit `a66510d` (`Establish local synthetic MVP baseline`). Generated directories, caches, `node_modules`, and `.env` remain ignored by `.gitignore`; no remote was configured and nothing was pushed. No CI workflow was found in the inspected project files.
 
 ## Feature status
 
 | Feature/system area | Status | As-built scope and limitation |
 |---|---|---|
-| Local review interface | **Implemented** | React app loads the local API, selects synthetic examples or local notebook/CSV files, displays findings, allows per-finding coach disposition/note, and provides report downloads. UI test coverage is small; no browser E2E suite was found. |
+| Local review interface | **Implemented for synthetic demo** | The default mode selects bundled synthetic fixtures and renders no file picker. A separate local-file mode requires an explicit synthetic-only acknowledgement before enabling notebook/CSV selection. The acknowledgement cannot verify file contents. Findings, per-finding coach disposition/note, and report downloads are supported. UI test coverage is small; no automated browser E2E suite was found. |
 | API/service | **Implemented for local use** | FastAPI exposes health, synthetic profile/fixtures, and review routes; restricts to loopback and bounds request size. It has no user accounts, persistence, hosted API, or production operations. |
 | Notebook structure | **Implemented, deliberately basic** | Notebook JSON and selected document structure are parsed as input data. Cells are not executed. This is not a full Jupyter compatibility or semantic validator. |
 | Exact submission checks | **Implemented when evidence exists** | Supported checks include expected output filename, CSV headers, row count, and prediction IDs/order where explicit profile values are supplied. Missing inputs lead to a non-pass/“not checked” result. It does not validate score quality or arbitrary event-specific output semantics. |
@@ -42,7 +42,7 @@ Interviews and outreach were skipped by founder preference. Demand, use, buyer i
 | Coach disposition | **Implemented, transient** | Accepted/dismissed/unresolved and a note are kept in current browser state and included when exporting. No saved sessions, shared review, or persistent history. |
 | Reports | **Partial** | HTML and JSON are generated for browser download, with escaped content and limitations. There is no report preview screen inside the current UI, although architecture planning text mentions preview. Downloaded files remain under user/OS control. |
 | AI explanation | **Implemented as optional integration; external path not integration-tested** | Off unless configured and separately opted in. It receives eligible heuristic finding excerpts, not full notebook/CSV content, and validated output cannot change deterministic status. Unit tests use controlled/fake results; no real or controlled-network provider call was exercised. Pattern redaction can miss sensitive data, and citation validation does not establish truth. |
-| Privacy and security | **Designed for synthetic local use; not independently reviewed** | No database or telemetry path is present in the assessed code. Default processing is local; optional AI is an external-transfer exception. The synthetic-only policy is a warning/instruction, not a hard enforcement control. No independent threat-model, penetration, fuzz, or privacy review is documented as completed. |
+| Privacy and security | **Designed for synthetic local use; not independently reviewed** | No database or telemetry path is present in the assessed code. Default processing is local; optional AI is an external-transfer exception. Local-file mode requires acknowledgement, but it cannot technically verify that a file is synthetic. No independent threat-model, penetration, fuzz, or privacy review is documented as completed. |
 | Customer evidence | **Not collected by choice** | No interviews, outreach, pilot, usability evidence, customer notebook, quote, product usage, or willingness-to-pay evidence. Do not show discovery artifacts as evidence of real prospects. |
 | Deployment/reliability | **Not implemented** | No hosted service, monitoring, backups, incident response, release pipeline, or production deployment. The MVP is run locally. |
 
@@ -59,7 +59,7 @@ The PRD mixes product intent and current scope. Its requirements should not all 
 | FR-05 — Validate supplied output | **Implemented for encoded exact values:** absent reference values do not become a pass. Limited to supported CSV/file/ID rules. |
 | FR-06 — Review findings | **Implemented for current session:** dispositions and notes are not persisted except in the user-created export. |
 | FR-07 — Export report | **Partial:** HTML/JSON download exists. The PRD's full report preview/source/confidence detail is not all implemented; no calibrated confidence measure is supported. |
-| FR-08 — Protect files | **Partial:** default path is local with bounded input and optional external AI. The UI does not technically enforce synthetic-only inputs, and external provider transfer has not been integration-tested. |
+| FR-08 — Protect files | **Partial:** default path is local with bounded input and optional external AI. Local-file mode requires a synthetic-only acknowledgement but cannot verify input contents; external provider transfer has not been integration-tested. |
 | FR-09 — Handle unknown rules | **Implemented for represented synthetic requirements:** no official rule-source freshness/staleness verification exists. |
 
 The architecture document now labels report preview and official source-backed profile review as absent capabilities rather than current implementation.
@@ -68,15 +68,18 @@ The architecture document now labels report preview and official source-backed p
 
 | Command/check | Result |
 |---|---|
-| `python -m pytest -q` from project root | **18 passed**, one `DeprecationWarning` from the installed Starlette test client using the deprecated `anyio.abc.BlockingPortal` alias; 1.15 seconds. |
-| `npm test -- --run` from `frontend/` | **4 passed** across 2 files; 3.21 seconds. |
-| `npm run build` from `frontend/` | **Passed**; Vite 6.4.6 transformed 31 modules and produced the bundle. |
+| `python -m pytest -q` from project root | **20 passed**, one `DeprecationWarning` from the installed Starlette test client using the deprecated `anyio.abc.BlockingPortal` alias; 1.10 seconds. |
+| `npm test -- --run` from `frontend/` | **7 passed** across 2 files; 4.11 seconds. UI tests cover fixture selection, review, a coach decision/note, JSON/HTML export payloads, review-mode separation, AI opt-in, and cancellation of a pending local-file read after confirmation is withdrawn. |
+| `npm run build` from `frontend/` | **Passed**; Vite 6.4.6 transformed 31 modules and produced the bundle in 791 ms. |
+| `python tools/validation/check_ai_integration.py` | **No-send guard verified (exit 2):** without the explicit flag it makes no provider request. |
+| `python tools/validation/check_ai_integration.py --send-synthetic-fixture` | **Skipped (exit 2):** no complete provider configuration is present in the API process environment. No provider request was made; no real provider is claimed as verified. |
+| Manual local-browser workflow | Loaded `SYN-001`, ran checks, inspected the findings (including execution marked “Not checked”), changed coach dispositions/notes, and invoked JSON and print-friendly export. The in-app browser did not expose the downloads in the Windows Downloads folder; JSON/HTML generation and the saved coach decision/note are asserted in the frontend UI test. A second Chrome pass was stopped before export. |
 | `npm audit` from `frontend/` | **0 vulnerabilities reported** by npm for the current lockfile/dependency tree. This is not a security review. |
 | Saved `benchmarks/synthetic-v2/results/deterministic-baseline.json` and `.md` | **28 cases; 0 expected-result mismatches** for status, finding code, and evidence pointer. No evaluator was rerun during this documentation task. |
 
 The v2 split is 20 development cases and 8 reserved holdout cases. Corpus documentation explicitly says the holdout is not blind because fixtures and evaluator were authored in the same work session. Several check types have only one case; many checks have no holdout examples. Therefore the benchmark shows conformance to authored examples only. It does not estimate real-world precision/recall or establish product utility.
 
-The available scripts do not include frontend lint/type checking. The automated frontend suite is not a full browser workflow, accessibility, or cross-browser test. `npm audit` is a dependency scan only. No real provider was called, no notebook was run, and no real student/competition files were used.
+The available scripts do not include frontend lint/type checking. The automated frontend suite uses jsdom and is not a full browser automation, accessibility, or cross-browser test. `npm audit` is a dependency scan only. No real provider was called, no notebook was run, and no real student/competition files were used.
 
 ## Main risks and gaps
 
@@ -91,7 +94,7 @@ The available scripts do not include frontend lint/type checking. The automated 
 
 - Checks can be wrong outside represented cases; sparse fixture counts make broad accuracy claims unsound.
 - Basic parsing and pattern scans are not full notebook/static-analysis engines.
-- The user-facing “synthetic only” warning is not an input gate.
+- The local-file mode's synthetic-only checkbox is an acknowledgement, not a content-verification control.
 - The AI transfer boundary and provider behavior are not verified against a real/test endpoint; redaction cannot guarantee removal of sensitive content.
 - No browser E2E, accessibility, cross-platform install, or independent adversarial security assessment is recorded.
 - Without Git history and CI, change review and reproducibility are weaker than a portfolio-ready maintained repository should be.
@@ -108,7 +111,7 @@ The available scripts do not include frontend lint/type checking. The automated 
 These are recommendations from the assessment, not authorization to advance a product phase.
 
 1. Keep the synthetic-only claim prominent in demos and documentation; never present fixture results as customer validation.
-2. Establish version control and a reproducible change baseline; retain the existing npm lockfile and decide how Python environments will be pinned.
+2. Preserve the new local Git baseline and keep the ignored environment/secret files out of commits; Python dependency versions are still not locked.
 3. Reconcile architecture/PRD statements that describe planned profile review/report preview behavior with what the UI actually does.
 4. If continuing technical evaluation, create independently authored, non-template-leaking held-out fixtures and expand per-check samples before making accuracy statements.
 5. Keep any later real-user/data or live-provider work behind a separate explicit authorization and security/privacy/rule review.

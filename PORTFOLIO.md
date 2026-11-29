@@ -23,14 +23,14 @@ The prototype intentionally answers a smaller technical question: can a local to
 
 ## What I built
 
-- A React interface for choosing a supplied synthetic example or local `.ipynb` and optional `.csv`, running a review, and recording coach dispositions on findings.
+- A React interface that defaults to a built-in synthetic-fixture demo, with a separate local-file mode. The latter requires a synthetic-only acknowledgement before selecting `.ipynb`/optional `.csv` files; it cannot verify their contents.
 - A FastAPI service that binds to loopback, bounds request/file sizes, loads synthetic fixture profiles, and returns structured findings.
 - A Python check engine that parses notebook JSON without running cells, checks exact output properties when required evidence is supplied, and labels static code-pattern signals for coach review.
 - HTML and JSON report downloads with limitation language and escaped text.
-- An optional, disabled-by-default AI explanation path. It can explain existing heuristic findings after explicit opt-in and provider configuration; it cannot change check status or issue a definitive compliance, safety, execution, or no-leakage verdict.
+- An optional, disabled-by-default AI explanation path. It can explain existing heuristic findings after explicit per-review opt-in and server-side provider configuration; the guarded smoke command only sends fixture `SYN-019` and claims provider success only on `PASS`.
 - A synthetic benchmark corpus with 28 cases and authored expected results.
 
-The file picker accepts local notebook and CSV files, but the app's warning says to use synthetic files only. That boundary is currently a product instruction, not a technical block against selecting real files. This prototype is not approved for real student or active competition material.
+The local-file checkbox is an acknowledgement and remains a product instruction, not a technical block against selecting non-synthetic files. This prototype is not approved for real student or active competition material.
 
 ## Architecture and data flow
 
@@ -72,13 +72,15 @@ The repository's current checks produced:
 
 | Check | Result | What it supports |
 |---|---:|---|
-| Python suite | 18 passed, 1 dependency deprecation warning | Current unit/API tests pass in this environment |
-| Frontend suite | 4 passed across 2 test files | Current component/report tests pass |
+| Python suite | 20 passed, 1 dependency deprecation warning | Current unit/API tests pass in this environment |
+| Frontend suite | 7 passed across 2 test files | Current component/report tests pass, including separated review modes, per-review AI consent, pending-read cancellation, and JSON/HTML report payloads |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
 | `npm audit` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.
+
+During this hardening stage, a local browser walkthrough of the bundled synthetic fixture flow was performed: choose fixture, review findings, change coach dispositions, and invoke the report export controls. The in-app browser did not expose saved files in Windows Downloads; JSON/HTML generation and coach decision data are asserted in the UI test. The optional external provider smoke check skipped because no provider configuration exists in the current process environment; no real provider is claimed as verified.
 
 ## Current feature boundary
 
@@ -123,7 +125,7 @@ The most important next quality gate for any public demo is to keep the demo on 
 ## Three-minute demo script
 
 1. **Set the boundary (20 seconds):** “This is a synthetic technical prototype. It does not establish coach demand, and it does not execute notebooks.”
-2. **Load a clean control (35 seconds):** Choose `SYN-001`, show the supplied synthetic profile, and explain that “no issue found” applies only to checks with sufficient evidence.
+2. **Stay in the built-in fixture mode (35 seconds):** Confirm the demo mode has no file picker. Choose `SYN-001`, show the supplied synthetic profile, and explain that “no issue found” applies only to checks with sufficient evidence.
 3. **Show an exact mismatch (40 seconds):** Choose a fixture for the output mismatch, such as `SYN-009` for a missing required column. Point to the exact CSV evidence and synthetic requirement.
 4. **Show a review signal (35 seconds):** Choose a static install/network/alignment fixture. Explain that text-pattern evidence means “needs coach review,” not a confirmed violation.
 5. **Show abstention and reporting (35 seconds):** Choose a missing/ambiguous-evidence fixture such as `SYN-025` or `SYN-028`, show “not checked,” record a coach disposition, and download the HTML/JSON report.

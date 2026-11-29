@@ -3,3 +3,16 @@
 
 @media(max-width:900px){.workspace-grid{grid-template-columns:1fr}.side-column{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:42px}.page-wrap{padding-top:30px}}
 @media(max-width:640px){.topbar{height:64px;padding:0 16px}.brand-copy strong{font-size:13px}.brand-copy small{font-size:9px}.local-chip{font-size:9px;padding:7px 9px}.page-wrap{padding:25px 14px 18px}.hero{align-items:flex-start;padding:4px 2px 18px}.hero h1{font-size:35px}.hero-subtitle{font-size:12px;max-width:92%}.hero-stamp{display:none}.desktop-break{display:none}.safety-banner{font-size:10px;padding:11px}.review-panel{padding:18px 15px}.panel-heading h2{font-size:20px}.required-note{display:none}.side-column{grid-template-columns:1fr}.results-heading{display:block}.export-actions{margin-top:14px}.export-actions button{flex:1;justify-content:center}.finding-card{grid-template-columns:1fr;padding:14px}.coach-review{border-left:0;border-top:1px solid #edf0f4;padding:12px 0 0;grid-template-columns:1fr 1.3fr}.footer{display:grid;text-align:center;line-height:1.6}.profile-inline{flex-wrap:wrap}.text-button{margin-left:0}}
+/* Explicitly separate the portfolio fixture flow from the guarded local-file flow. */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:4px;border:1px solid #e3e8ef;border-radius:11px;background:#f2f5f9}
+.mode-switch button{min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#67758a;font-size:10px;font-weight:700}
+.mode-switch button[aria-pressed="true"]{background:#fff;color:#20334f;box-shadow:0 2px 8px #1d35520f}
+.input-mode{padding:15px;border:1px solid #e6ebf1;border-radius:12px;background:#fbfcfe}
+.input-mode h3{margin:0 0 7px;color:#263752;font-size:13px}
+.input-mode>p{margin:0 0 15px;color:#6f7d91;font-size:10px;line-height:1.55}
+.input-mode code{padding:2px 4px;border-radius:4px;background:#f0f3f7;color:#4f5f73}
+.local-file-warning{margin:10px 0;padding:11px 12px;border:1px solid #f0dfbd;border-radius:9px;background:#fffaf0;color:#765e31;font-size:10px;line-height:1.55}
+.local-file-warning strong{display:block;margin-bottom:3px;color:#5e4722}
+.synthetic-confirm{display:flex;align-items:flex-start;gap:9px;margin:10px 0;color:#475870;font-size:10px;line-height:1.5}
+.synthetic-confirm input{margin-top:2px;accent-color:#197c78}
+.file-disabled{opacity:.55;cursor:not-allowed}

@@ -4,6 +4,8 @@
 
 **Current MVP note (29 November 2026):** interviews and outreach are skipped by founder preference; demand is unvalidated. The local MVP is implemented for synthetic technical testing only. Its deterministic mode sends no file content to an external service. A separately configured AI explanation mode is disabled by default and requires a per-review opt-in; it can send short pattern-redacted excerpts from detected heuristic findings to the configured external provider. It does not send notebook outputs or CSV rows. Redaction is incomplete by nature, so do not use sensitive or real competition content with this MVP.
 
+The UI's default fixture-demo mode only loads bundled synthetic cases and does not render local-file controls. A separate local-file mode keeps its picker disabled until the user acknowledges that selected files are synthetic. This is not content verification; the application cannot prove a local file is synthetic. The optional real-provider check is restricted to bundled `SYN-019` and requires an explicit command-line flag.
+
 ## 1. Data inventory and default policy
 
 Potentially sensitive inputs include notebook source, saved outputs, student names/emails in Markdown, local paths, API keys, private dataset excerpts, competition data, and coach notes. A notebook is executable code and may contain more than the author expects.

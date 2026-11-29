@@ -1,6 +1,6 @@
 # Product Requirements Document — Notebook Preflight
 
-**Status:** Product hypothesis; synthetic MVP implemented  
+**Status:** Product hypothesis; synthetic local MVP implemented. Requirements below separate current implementation from incomplete target requirements. See [`PROJECT_ASSESSMENT.md`](PROJECT_ASSESSMENT.md) for the current as-built review.
 **Date:** 29 November 2026  
 **Owner:** Solo student founder  
 **Decision rule:** This PRD records product intent and limitations. It does not establish customer demand or authorize real-user data handling.
@@ -10,6 +10,10 @@
 Notebook Preflight is a coach-facing review workflow for identifying specific potential failures in an eligible competition notebook and its supplied output. The initial target is an Indonesian AI/ML coach or bootcamp instructor who repeatedly reviews high-school students’ Python notebooks.
 
 The first software version should process files locally and perform static checks plus exact output-format validation. It should not run arbitrary notebook code. Clean-start execution is verified by the coach or student in the competition’s own environment and recorded separately.
+
+### Current demo boundary
+
+The shipped demo defaults to a built-in synthetic-fixture mode. A separate local-file mode requires the user to confirm that every selected file is synthetic and contains no personal or restricted data. That confirmation is a user instruction, not a technical inspection or guarantee. The profile is fictional; fixture cases can load synthetic profile variations. Notebook cells are never executed. AI remains disabled unless server-side configuration exists and the user opts in separately for that review. No real provider has been verified unless the synthetic provider integration check reports `PASS`.
 
 ## 2. Problem hypothesis
 
@@ -67,11 +71,11 @@ An Indonesian AI/ML instructor or coach is a proposed user segment, not a valida
 
 ### Goals
 
-1. Make one validated coach workflow more consistent.
-2. Show evidence, source, confidence, and limitation for every finding.
+1. Demonstrate one hypothesized coach workflow; coach workflow fit remains unvalidated.
+2. Show available evidence, synthetic requirement context, status, and limitation for each finding; calibrated confidence is not currently implemented.
 3. Keep files on the user’s device in the first software version.
 4. Support one competition/task profile before expanding.
-5. Measure usefulness, false alarms, repeat use, and willingness to pay.
+5. Keep usefulness, false alarms on real work, repeat use, and willingness to pay as unvalidated measures; no customer validation is in this phase.
 
 ### Non-goals
 
@@ -85,17 +89,25 @@ An Indonesian AI/ML instructor or coach is a proposed user segment, not a valida
 
 ## 7. MVP scope
 
-### In scope
+### Implemented for the synthetic demo
 
-- One notebook file in .ipynb format.
-- One manually reviewed competition or practice profile.
-- Profile fields: official source, requirements, output filename, columns, row/ID constraints, internet/package/runtime notes, and last-reviewed date.
-- Notebook structural validation.
-- Static signals: selected visible network access, shell installs, hard-coded paths, and potential secret patterns. All are warnings requiring review.
-- Submission checks against coach-supplied expectations: exact headers, row count, missing values, duplicate IDs, and ID alignment where a reference ID list is supplied.
-- Coach review states: accepted, dismissed, unresolved.
-- Local report export with findings, sources, decisions, checked/not-checked status, and limitations.
-- Loopback-only file handling; no database, login, or analytics of file contents. Optional evidence-grounded AI explanations are disabled unless configured and separately opted in; this sends short redacted heuristic excerpts to an external provider.
+- Built-in `SYN-###` fixtures are the default review path and are visibly separate from local-file review.
+- A separate local-file mode reads one `.ipynb` and an optional `.csv`, each up to 2 MB, after a synthetic-only confirmation. The confirmation cannot verify file contents.
+- One fictional default profile plus synthetic per-fixture profile variations.
+- Basic notebook JSON/structure validation without executing notebook cells.
+- Exact checks for supported output filename, CSV headers, row counts, and supplied prediction IDs/order; missing values or rules not encoded in the profile are not assumed to pass.
+- Selected static install/network/import/path/credential-like and train/test/alignment signals, all presented as warnings or coach-review signals.
+- Accepted, dismissed, and unresolved coach states with optional notes in the current browser session.
+- Downloadable HTML/JSON report with evidence and limitations.
+- Loopback API and transient app/request memory; no accounts, database, telemetry, cloud storage, or notebook execution.
+- Optional external AI explanation only when server-side configuration is complete and the user explicitly opts in for the individual review. The AI can explain eligible heuristic signals but cannot change check status or issue a definitive verdict.
+
+### Not implemented in the current MVP
+
+- Official competition rules profiles, source freshness/review workflow, or automatic rule ingestion.
+- Calibrated confidence values, report preview screen, persistent review history, or in-app report deletion.
+- Full notebook semantics, missing-value validation, clean-start execution, runtime measurement, or proof of safety/compliance/no leakage.
+- Customer interviews, outreach, pilot, usability evidence, or demand/willingness-to-pay validation.
 
 ### Out of scope
 
@@ -108,25 +120,25 @@ An Indonesian AI/ML instructor or coach is a proposed user segment, not a valida
 
 ## 8. Functional requirements and acceptance criteria
 
-| ID | Requirement | Acceptance criterion |
-|---|---|---|
-| FR-01 | Select notebook | A valid .ipynb loads; malformed or unsupported files produce a helpful error and no partial “pass.” |
-| FR-02 | Select profile | The profile shows name, rules source, last-reviewed date, constraints, and expected output. |
-| FR-03 | Validate structure | Invalid notebook structure is reported with a reason and location when available. |
-| FR-04 | Run static signals | Each signal is labeled heuristic, cites relevant cell text, and can be dismissed. |
-| FR-05 | Validate supplied output | Exact schema/ID checks run only when required expected values are provided. Missing reference data yields “not checked.” |
-| FR-06 | Review findings | Coach can accept, dismiss, or mark a finding unresolved and optionally add a note. |
-| FR-07 | Export report | Report contains evidence, source, status, limits, and review decision; it never claims leak-free or guaranteed compliance. |
-| FR-08 | Protect files | Deterministic mode makes no external content request or persistent copy; optional AI sends only the consented redacted excerpt payload. User-requested exports are downloaded by the browser. |
-| FR-09 | Handle unknown rules | Ambiguous or stale profile details are marked “needs review,” never silently interpreted as authoritative. |
+| ID | Requirement | Acceptance criterion | Current status |
+|---|---|---|---|
+| FR-01 | Select notebook | A valid `.ipynb` loads; malformed/unsupported input produces an error and no partial pass. | **Implemented, limited:** local mode only, after synthetic-only confirmation; basic structure checks. |
+| FR-02 | Select profile | The profile shows name, source, date, constraints, and expected output. | **Partial:** fictional synthetic profile/fixture variations only; no authoritative source or rule-review process. |
+| FR-03 | Validate structure | Invalid notebook structure is reported with a reason/location when available. | **Partial:** basic document/structure checks; not full Jupyter validation or runtime validation. |
+| FR-04 | Run static signals | Signals are labeled heuristic, show relevant evidence, and can be dispositioned. | **Implemented, limited:** selected static patterns; not a complete analyzer. |
+| FR-05 | Validate supplied output | Exact checks run only when expected values are provided; missing evidence yields “not checked.” | **Implemented for supported checks:** filename, headers, row count, supplied IDs/order; not missing-value or arbitrary rule validation. |
+| FR-06 | Review findings | Coach can accept, dismiss, or mark a finding unresolved and optionally add a note. | **Implemented:** transient in-session state and user-requested export only. |
+| FR-07 | Export report | Report includes findings, decisions, evidence/limitations and makes no definitive compliance/leakage claim. | **Partial:** HTML/JSON download exists; no preview or calibrated confidence. |
+| FR-08 | Protect files | Default deterministic mode makes no external content request or persistent copy; optional AI sends only a consented excerpt payload. | **Partial:** local/default and no app database; local-file mode relies on user confirmation; AI transfers up to five redacted heuristic excerpts after explicit opt-in. |
+| FR-09 | Handle unknown rules | Ambiguous or stale profile details are marked for review, never treated as authoritative. | **Partial:** represented synthetic unknowns can abstain; no official profile freshness checks. |
 
-## 9. Report requirements
+## 9. Target report requirements (partially implemented)
 
 Each finding includes:
 
 - Finding ID and title
 - Status: issue found, no issue found by this check, not checked, or needs coach review
-- Severity and confidence, with the basis for each
+- Severity with the basis where available; calibrated confidence is not implemented
 - Notebook cell or output evidence
 - Exact requirement and source URL/profile version
 - Suggested next action
@@ -140,7 +152,7 @@ The report summary must avoid a single “safe” or “ready” score. If the c
 - Clear onboarding for a coach who is not a software developer.
 - Local processing and visible privacy explanation.
 - Predictable behavior for malformed and large inputs.
-- No outbound file transfer or hidden external dependency.
+- Default deterministic mode makes no outbound content transfer. Optional AI is an explicit external transfer after configuration and user opt-in.
 - Accessible contrast, keyboard navigation, readable error messages, and Indonesian/English interface text if discovery confirms bilingual need.
 - Supported profile and check versions are documented.
 

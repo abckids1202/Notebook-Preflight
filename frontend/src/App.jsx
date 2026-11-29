@@ -20,8 +20,15 @@ function App() {
   const [bootError, setBootError] = useState("");
   const [profile, setProfile] = useState(null);
   const baseProfile = useRef(null);
+  const inputModeRef = useRef("demo");
+  const modeEpochRef = useRef(0);
+  const fixtureRequestRef = useRef(0);
+  const notebookInputRef = useRef(null);
+  const submissionInputRef = useRef(null);
   const [health, setHealth] = useState(null);
   const [fixtures, setFixtures] = useState([]);
+  const [inputMode, setInputMode] = useState("demo");
+  const [syntheticFilesConfirmed, setSyntheticFilesConfirmed] = useState(false);
   const [profileId, setProfileId] = useState("");
   const [sampleId, setSampleId] = useState("");
   const [fixtureCaseId, setFixtureCaseId] = useState(null);
@@ -58,6 +65,7 @@ function App() {
   );
 
   async function readLocalFile(file, expectedExtension, setter, label) {
+    const modeEpoch = modeEpochRef.current;
     setFileError("");
     setApiError("");
     setResult(null);
@@ -83,15 +91,61 @@ function App() {
     }
     try {
       const text = await file.text();
+      if (inputModeRef.current !== "local" || modeEpochRef.current !== modeEpoch) return;
       setter({ name: file.name, text });
     } catch {
+      if (inputModeRef.current !== "local" || modeEpochRef.current !== modeEpoch) return;
       setter(null);
       setFileError(`Could not read ${label.toLowerCase()}. Try another file.`);
     }
   }
 
+  function changeInputMode(nextMode) {
+    if (nextMode === inputMode) return;
+    inputModeRef.current = nextMode;
+    modeEpochRef.current += 1;
+    fixtureRequestRef.current += 1;
+    setInputMode(nextMode);
+    setSampleId("");
+    setFixtureCaseId(null);
+    setNotebook(null);
+    setSubmission(null);
+    setAvailableFiles(null);
+    setFileError("");
+    setApiError("");
+    setNotice("");
+    setResult(null);
+    setDecisions({});
+    setAiConsent(false);
+    setSyntheticFilesConfirmed(false);
+    if (baseProfile.current) {
+      setProfile(baseProfile.current);
+      setProfileId(baseProfile.current.profile_id);
+    }
+  }
+
+  function chooseSample(caseId) {
+    fixtureRequestRef.current += 1;
+    setSampleId(caseId);
+    setFixtureCaseId(null);
+    setNotebook(null);
+    setSubmission(null);
+    setAvailableFiles(null);
+    setProfile(baseProfile.current);
+    setProfileId(baseProfile.current?.profile_id || "");
+    setResult(null);
+    setDecisions({});
+    setAiConsent(false);
+    setFileError("");
+    setApiError("");
+    setNotice("");
+  }
+
   async function loadSample() {
     if (!sampleId) return;
+    const selectedCaseId = sampleId;
+    const requestId = ++fixtureRequestRef.current;
+    const modeEpoch = modeEpochRef.current;
     setFileError("");
     setApiError("");
     setNotice("");
@@ -99,14 +153,17 @@ function App() {
     setDecisions({});
     setAiConsent(false);
     try {
-      const sample = await getFixture(sampleId);
+      const sample = await getFixture(selectedCaseId);
+      if (inputModeRef.current !== "demo" || modeEpochRef.current !== modeEpoch || fixtureRequestRef.current !== requestId) return;
       if (sample.profile) setProfile(sample.profile);
+      if (sample.profile_id) setProfileId(sample.profile_id);
       setNotebook({ name: sample.notebook_name, text: sample.notebook_text });
       setSubmission(sample.submission_text == null ? null : { name: sample.submission_name, text: sample.submission_text });
       setAvailableFiles(sample.available_files);
       setFixtureCaseId(sample.case_id);
       setNotice(`${sample.case_id} loaded as a synthetic practice case. Its expected label is not shown here.`);
     } catch (error) {
+      if (inputModeRef.current !== "demo" || modeEpochRef.current !== modeEpoch || fixtureRequestRef.current !== requestId) return;
       setApiError(error.message);
     }
   }
@@ -117,15 +174,23 @@ function App() {
     setNotice("");
     setResult(null);
     setDecisions({});
+    if (inputMode === "demo" && !fixtureCaseId) {
+      setApiError("Choose and load a bundled synthetic example before running checks.");
+      return;
+    }
+    if (inputMode === "local" && !syntheticFilesConfirmed) {
+      setApiError("Confirm that the selected local files are synthetic before running checks.");
+      return;
+    }
     if (!profileId || !notebook) {
-      setApiError("Choose the synthetic profile and a notebook before running checks.");
+      setApiError(inputMode === "demo" ? "Load a bundled synthetic notebook before running checks." : "Select a synthetic notebook before running checks.");
       return;
     }
     setRunning(true);
     try {
       const payload = await reviewSubmission({
         profile_id: profileId,
-        fixture_case_id: fixtureCaseId,
+        fixture_case_id: inputMode === "demo" ? fixtureCaseId : null,
         notebook_name: notebook.name,
         notebook_text: notebook.text,
         submission_name: submission?.name || null,
@@ -210,63 +275,85 @@ function App() {
         <div className="workspace-grid">
           <section className="review-panel panel" aria-labelledby="review-title">
             <div className="panel-heading">
-              <div><p className="step-label">01 <span>·</span> Configure review</p><h2 id="review-title">Choose your files</h2></div>
-              <span className="required-note">Local by default</span>
+              <div><p className="step-label">01 <span>·</span> Configure review</p><h2 id="review-title">Choose a review mode</h2></div>
+              <span className="required-note">Synthetic only</span>
+            </div>
+
+            <div className="mode-switch" role="group" aria-label="Review mode">
+              <button type="button" aria-pressed={inputMode === "demo"} disabled={running} onClick={() => changeInputMode("demo")}>Synthetic fixture demo</button>
+              <button type="button" aria-pressed={inputMode === "local"} disabled={running} onClick={() => changeInputMode("local")}>Local synthetic files</button>
             </div>
 
             <form onSubmit={runChecks}>
-              <label className="field-label" htmlFor="profile-select">Competition profile</label>
-              <div className="select-wrap">
-                <select id="profile-select" value={profileId} onChange={(event) => { setProfileId(event.target.value); setResult(null); }}>
-                  <option value="">Choose a profile</option>
-                  {profile && <option value={profile.profile_id}>{profile.name} · {profile.profile_id}</option>}
-                </select>
-                <span aria-hidden="true">⌄</span>
-              </div>
-              {profile && <div className="profile-inline"><span className="profile-pill">SYNTHETIC</span><span>v{profile.version} · fictional practice rules</span><button type="button" className="text-button" onClick={() => setNotice(profile.source_note)}>View profile note</button></div>}
+              {inputMode === "demo" ? (
+                <section className="input-mode" aria-labelledby="demo-mode-title">
+                  <h3 id="demo-mode-title">Built-in synthetic demo</h3>
+                  <p>Start here for a portfolio walkthrough. It uses only a bundled <code>SYN-###</code> fixture and never opens a file picker.</p>
+                  <label className="field-label" htmlFor="fixture-select">Synthetic example</label>
+                  <div className="sample-controls">
+                    <select id="fixture-select" aria-label="Choose a synthetic example" value={sampleId} disabled={running} onChange={(event) => chooseSample(event.target.value)}>
+                      <option value="">Choose case…</option>
+                      {fixtures.map((sample) => <option key={sample.case_id} value={sample.case_id}>{sample.case_id} · {sample.title}</option>)}
+                    </select>
+                    <button type="button" className="secondary-button" onClick={loadSample} disabled={!sampleId || running}>Load fixture</button>
+                  </div>
+                  {fixtureCaseId && <div className="inline-notice" role="status">{fixtureCaseId} is loaded from the synthetic corpus. Expected labels are hidden during review.</div>}
+                </section>
+              ) : (
+                <section className="input-mode" aria-labelledby="local-mode-title">
+                  <h3 id="local-mode-title">Separate local-file review</h3>
+                  <div className="local-file-warning" role="note"><strong>Synthetic files only.</strong> Do not select real student, personal, licensed, or active competition material. This confirmation is an instruction, not a technical way to verify file contents.</div>
+                  <label className="synthetic-confirm">
+                    <input type="checkbox" checked={syntheticFilesConfirmed} disabled={running} onChange={(event) => {
+                      const confirmed = event.target.checked;
+                      modeEpochRef.current += 1;
+                      setSyntheticFilesConfirmed(confirmed);
+                      if (!confirmed) {
+                        if (notebookInputRef.current) notebookInputRef.current.value = "";
+                        if (submissionInputRef.current) submissionInputRef.current.value = "";
+                        setNotebook(null);
+                        setSubmission(null);
+                        setAvailableFiles(null);
+                        setResult(null);
+                        setDecisions({});
+                        setAiConsent(false);
+                      }
+                    }} />
+                    <span>I confirm every file I select here is synthetic and contains no personal or restricted data.</span>
+                  </label>
+                  <div className="divider"><span>Local notebook</span></div>
+                  <label className={`file-drop ${notebook ? "file-ready" : ""} ${!syntheticFilesConfirmed ? "file-disabled" : ""}`} htmlFor="notebook-file">
+                    <input ref={notebookInputRef} id="notebook-file" aria-label="Select notebook file" type="file" accept=".ipynb,application/json" disabled={!syntheticFilesConfirmed || running} onChange={(event) => readLocalFile(event.target.files?.[0], ".ipynb", setNotebook, "Notebook")} />
+                    <span className="file-icon">{notebook ? "✓" : "↥"}</span>
+                    <span className="file-copy"><strong>{notebook ? notebook.name : "Select a notebook"}</strong><small>{notebook ? "Ready for local structural and static checks" : "Choose one .ipynb file · up to 2 MB"}</small></span>
+                    <span className="browse-label">Browse</span>
+                  </label>
+                  <label className={`file-drop file-drop-small ${submission ? "file-ready" : ""} ${!syntheticFilesConfirmed ? "file-disabled" : ""}`} htmlFor="submission-file">
+                    <input ref={submissionInputRef} id="submission-file" aria-label="Select submission CSV" type="file" accept=".csv,text/csv" disabled={!syntheticFilesConfirmed || running} onChange={(event) => readLocalFile(event.target.files?.[0], ".csv", setSubmission, "Submission CSV")} />
+                    <span className="file-icon file-icon-muted">{submission ? "✓" : "+"}</span>
+                    <span className="file-copy"><strong>{submission ? submission.name : "Add a submission CSV"}</strong><small>{submission ? "Selected for exact schema, row and ID checks" : "Optional · up to 2 MB"}</small></span>
+                    <span className="browse-label browse-muted">{submission ? "Change" : "Optional"}</span>
+                  </label>
+                </section>
+              )}
 
-              <div className="divider"><span>Notebook input</span></div>
-              <label className={`file-drop ${notebook ? "file-ready" : ""}`} htmlFor="notebook-file">
-                <input id="notebook-file" aria-label="Select notebook file" type="file" accept=".ipynb,application/json" onChange={(event) => readLocalFile(event.target.files?.[0], ".ipynb", setNotebook, "Notebook")} />
-                <span className="file-icon">{notebook ? "✓" : "↥"}</span>
-                <span className="file-copy"><strong>{notebook ? notebook.name : "Select a notebook"}</strong><small>{notebook ? "Ready for local structural and static checks" : "Choose one .ipynb file · up to 2 MB"}</small></span>
-                <span className="browse-label">Browse</span>
-              </label>
-
-              <label className={`file-drop file-drop-small ${submission ? "file-ready" : ""}`} htmlFor="submission-file">
-                <input id="submission-file" aria-label="Select submission CSV" type="file" accept=".csv,text/csv" onChange={(event) => readLocalFile(event.target.files?.[0], ".csv", setSubmission, "Submission CSV")} />
-                <span className="file-icon file-icon-muted">{submission ? "✓" : "+"}</span>
-                <span className="file-copy"><strong>{submission ? submission.name : "Add a submission CSV"}</strong><small>{submission ? "Selected for exact schema, row and ID checks" : "Optional · CSV values stay in this local session"}</small></span>
-                <span className="browse-label browse-muted">{submission ? "Change" : "Optional"}</span>
-              </label>
-
-              <div className="sample-row">
-                <div className="sample-copy"><span className="sample-icon">✳</span><span><strong>Try an included example</strong><small>Loads a synthetic fixture into this browser session.</small></span></div>
-                <div className="sample-controls">
-                  <select aria-label="Choose a synthetic example" value={sampleId} onChange={(event) => setSampleId(event.target.value)}>
-                    <option value="">Choose case…</option>
-                    {fixtures.map((sample) => <option key={sample.case_id} value={sample.case_id}>{sample.case_id} · {sample.title}</option>)}
-                  </select>
-                  <button type="button" className="secondary-button" onClick={loadSample} disabled={!sampleId}>Load</button>
-                </div>
-              </div>
               {notice && <div className="inline-notice" role="status">{notice}</div>}
               {fileError && <div className="form-error" role="alert">{fileError}</div>}
               {apiError && <div className="form-error" role="alert">{apiError}</div>}
 
               {health?.ai_configured ? (
                 <label className="consent-row">
-                  <input type="checkbox" checked={aiConsent} onChange={(event) => setAiConsent(event.target.checked)} />
-                  <span><strong>Optional AI explanation</strong><small>Send redacted snippets tied to detected warnings to the configured provider. No notebook outputs or CSV rows are sent. This is a separate external transfer.</small></span>
+                  <input type="checkbox" checked={aiConsent} disabled={running} onChange={(event) => setAiConsent(event.target.checked)} />
+                  <span><strong>Optional AI explanation — {aiConsent ? "on" : "off"} for this review</strong><small>Only checked after you opt in. Up to five redacted excerpts from heuristic findings are sent to the configured provider. They can contain sensitive text; never enable this for real material.</small></span>
                 </label>
               ) : (
                 <div className="ai-disabled"><span className="ai-spark">✦</span><span><strong>AI assistance is off</strong><small>No provider is configured. Deterministic checks work without AI.</small></span></div>
               )}
 
-              <button className="primary-button" type="submit" disabled={!notebook || !profileId || running}>
+              <button className="primary-button" type="submit" disabled={!notebook || !profileId || running || (inputMode === "demo" && !fixtureCaseId) || (inputMode === "local" && !syntheticFilesConfirmed)}>
                 {running ? <><span className="button-spinner" /> Checking locally…</> : <>Run checks <span aria-hidden="true">→</span></>}
               </button>
-              <p className="form-footnote"><span>◉</span> Files are not persisted. AI excerpts are sent only after explicit opt-in.</p>
+              <p className="form-footnote"><span>◉</span> Files are not persisted. AI excerpts are sent only after explicit per-review opt-in.</p>
             </form>
           </section>
 

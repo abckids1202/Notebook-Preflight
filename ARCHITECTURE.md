@@ -9,7 +9,7 @@ The application consists of a React interface and a FastAPI service bound to `12
 
 ## 2. Logical components
 
-1. **React UI:** selects the default synthetic profile or a synthetic fixture, reads local files, displays check results, collects coach decisions, and downloads reports. There is no in-app report preview.
+1. **React UI:** defaults to a built-in synthetic-fixture demo with no file picker. A separate local-file mode requires the user to acknowledge that files are synthetic before enabling selection. Both modes display findings, collect coach decisions, and download reports. The acknowledgement is not a content check; there is no in-app report preview.
 2. **Local API:** receives JSON requests from the browser over loopback, enforces request and content-size limits, invokes the core library, and returns structured findings. The UI checks filename extensions; the API does not perform deep MIME sniffing.
 3. **Notebook parser:** validates .ipynb structure and extracts cell source and metadata. It never executes cells.
 4. **Synthetic profile/fixture loader:** reads the fictional default profile and per-case synthetic profile variations. It does not verify official rules or provide a profile editor, source refresh, or review history.
@@ -18,9 +18,9 @@ The application consists of a React interface and a FastAPI service bound to `12
 
 ## 3. Data flow
 
-1. User selects files locally.
-2. UI sends selected content to a loopback-only local API; this request stays on the same device.
-3. The UI restricts selected extensions and each file to 2 MB; the API enforces request/content limits and validates notebook/CSV text through the check engine. It does not inspect a raw uploaded file's MIME type.
+1. In the default demo mode, the user chooses a bundled `SYN-###` fixture; no local file picker is rendered. In local-file mode, the user first acknowledges the synthetic-only restriction, then may choose one notebook and an optional CSV.
+2. UI sends the selected fixture contents or locally selected content to a loopback-only local API; the deterministic request stays on the same device.
+3. The UI restricts local-file extensions and each file to 2 MB; the API enforces request/content limits and validates notebook/CSV text through the check engine. It does not inspect a raw uploaded file's MIME type or verify that a local file is synthetic.
 4. Parser extracts notebook structure; it does not import or run notebook code.
 5. Rule engine performs supported checks only against provided inputs and a synthetic profile.
 6. UI displays each finding and collects coach decisions.
@@ -28,6 +28,8 @@ The application consists of a React interface and a FastAPI service bound to `12
 8. The app keeps no persistent file store or database. In-memory request/session data is discarded when the browser session or service process ends.
 
 Do not log notebook source, outputs, dataset rows, secrets, or request bodies. The deterministic workflow makes no outbound content request. If the user configures AI and explicitly opts in, the provider receives up to five short redacted excerpts attached to existing heuristic findings, associated profile/rule identifiers, and limitations. It never receives notebook outputs or CSV contents. Treat the excerpt as a possible disclosure because pattern-based redaction can miss sensitive material.
+
+The optional provider smoke check lives at `tools/validation/check_ai_integration.py`. It refuses to send a request without `--send-synthetic-fixture` and is restricted to bundled case `SYN-019`. A real provider is verified only when that script reports `PASS`; unit tests with a fake provider do not establish real-provider availability or behavior.
 
 ## 4. Proposed check-engine contract
 

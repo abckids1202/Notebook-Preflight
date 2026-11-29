@@ -182,13 +182,12 @@ def test_ai_is_off_by_default_and_only_runs_after_opt_in(monkeypatch) -> None:
 
     provider = Provider()
     with local_client(create_app(ai_provider=provider)) as client:
-        notebook_text = json.dumps({
-            "cells": [{"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": ["requests.get('https://example.test')"]}],
-            "metadata": {}, "nbformat": 4, "nbformat_minor": 5,
-        })
+        fixture = client.get("/api/fixtures/SYN-019").json()
         payload = {
-            "profile_id": "PROFILE-SYN-001", "notebook_name": "synthetic.ipynb",
-            "notebook_text": notebook_text,
+            "profile_id": fixture["profile_id"], "fixture_case_id": "SYN-019",
+            "notebook_name": fixture["notebook_name"], "notebook_text": fixture["notebook_text"],
+            "submission_name": fixture["submission_name"], "submission_text": fixture["submission_text"],
+            "available_files": fixture["available_files"],
         }
         without_opt_in = client.post("/api/review", json=payload).json()
         assert provider.calls == 0

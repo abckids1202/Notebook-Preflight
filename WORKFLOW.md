@@ -1,5 +1,7 @@
 # User Workflow
 
+**Status:** Proposed coach workflow. The current local demo implements only the synthetic-fixture path and a separate, acknowledged local synthetic-file path. It does not implement real coach onboarding, official profile selection, outside-platform execution verification, or a real-user sign-off process.
+
 ## 1. Roles
 
 - **Coach:** selects the profile, reviews evidence, decides whether findings apply, and shares the report only with authorized people.
