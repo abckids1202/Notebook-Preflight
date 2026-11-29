@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-022",
+  "check_id": "test_label_pattern",
+  "family": "leakage_alignment",
+  "split": "development",
+  "template_group": "SYN-022",
+  "title": "Code visibly selects a target field from a synthetic test frame",
+  "case_path": "cases/SYN-022",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "needs_coach_review",
+    "code": "possible_test_label_access",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+  "limitation": "A static token pattern may be legitimate or misleading in context.",
+  "check_type": "heuristic",
+  "scenario": "Code visibly selects a target field from a synthetic test frame"
+}

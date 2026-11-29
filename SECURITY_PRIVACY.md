@@ -1,0 +1,106 @@
+# Security, Privacy, Competition Rules, and Launch Review
+
+**Research checked:** 27 November 2026. This is product guidance, not legal advice. A qualified Indonesian privacy/legal professional should review any public service or real student-data processing.
+
+**Current MVP note (29 November 2026):** interviews and outreach are skipped by founder preference; demand is unvalidated. The local MVP is implemented for synthetic technical testing only. Its deterministic mode sends no file content to an external service. A separately configured AI explanation mode is disabled by default and requires a per-review opt-in; it can send short pattern-redacted excerpts from detected heuristic findings to the configured external provider. It does not send notebook outputs or CSV rows. Redaction is incomplete by nature, so do not use sensitive or real competition content with this MVP.
+
+## 1. Data inventory and default policy
+
+Potentially sensitive inputs include notebook source, saved outputs, student names/emails in Markdown, local paths, API keys, private dataset excerpts, competition data, and coach notes. A notebook is executable code and may contain more than the author expects.
+
+MVP behavior and defaults:
+
+- Process files on the user’s device.
+- Do not store accounts, student profiles, notebook content, or outputs in a database.
+- Do not send source to analytics or logs. Do not make external requests in deterministic mode.
+- If all AI provider environment variables are configured, show a separate unchecked consent control. Only after opt-in, send up to five redacted heuristic excerpts with citations and limitations; never send notebook outputs or CSV content.
+- The UI never asks users to paste credentials. A configured AI key is held only in the API process environment; do not place it in frontend code, a notebook, or a committed file.
+- Do not request private datasets or student personal data.
+- Warn users to remove outputs, identifiers, and secrets before permitted review.
+- Keep file contents in request/browser memory without a database or server file store. User-requested report downloads are saved by the browser.
+
+## 2. Threat model
+
+| Asset | Threat | MVP control |
+|---|---|---|
+| Coach/student notebook | Unauthorized access, accidental upload, leaked code | Loopback-only processing, no cloud upload or content logging, synthetic-only use in this MVP |
+| Optional AI excerpt | External disclosure to configured provider | Provider disabled by default; explicit per-review opt-in; up to five pattern-redacted signal excerpts; no outputs/CSV; avoid sensitive files |
+| Secrets/API keys | Notebook contains credentials that appear in reports | Local warning, redact suspected values, advise revocation/rotation if exposed |
+| User device | Malicious notebook exploits parser or embedded HTML/JS | Never execute; treat content as untrusted; escape rendering; size/time limits; security review |
+| Student personal data | Names or identifiers copied into cells/outputs | Minimize collection, remove outputs, avoid identifiers, use parent/guardian consent where processing applies |
+| Competition data/code | Rules prohibit external sharing or reuse | Check exact event rules; default to synthetic/completed/authorized material; refuse uncertain active-event input |
+| Local API | Malicious website makes requests to loopback service | Loopback binding, strict origin/host checks, request protections, no exposed filesystem endpoint |
+| Report | Findings misread as proof of compliance or no leakage | Evidence per check, clear status and limitation, no overall “safe” score |
+
+## 3. Indonesian legal and regulatory sources
+
+### Personal data
+
+UU 27/2022 on Personal Data Protection took effect 17 October 2022. It identifies children’s data as specific personal data. Article 25 requires special handling and parent/guardian consent for processing children’s personal data. Article 46 requires written notice within 3 x 24 hours after a personal-data protection failure. Determine whether the planned activity processes personal data and which controller/processor duties apply with qualified advice.
+
+- Official law page: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022
+- Official PDF: https://peraturan.bpk.go.id/Download/224884/UU%20Nomor%2027%20Tahun%202022.pdf
+
+### Child protection online
+
+PP 17/2025 on electronic-system governance for child protection is effective from 27 March 2025. Permenkomdigi 9/2026, issued 6 March 2026 and listed as in force, implements the regulation and addresses age limits, risk assessments, verification, and protections. Whether a coach-facing tool is a service for or accessible to children, and the exact duties, requires legal review.
+
+- PP 17/2025 official record: https://peraturan.bpk.go.id/Details/316698/pp-no-17-tahun-2025
+- PP 17/2025 official text: https://www.peraturan.go.id/files/pp-no-17-tahun-2025.pdf
+- Permenkomdigi 9/2026 official JDIH: https://jdih.komdigi.go.id/index.php/produk_hukum/view/id/1007/t/peraturan%2Bmenteri%2Bkomunikasi%2Bdan%2Bdigital%2Bnomor%2B9%2Btahun%2B2026
+
+### PSE registration
+
+Komdigi’s private electronic-system registration guidance lists criteria for PSE registration; it states that meeting one criterion can make registration mandatory. A public website/app may fall within the criteria depending on its function and business model. Confirm applicability and process before public launch. The official FAQ states registration does not carry a fee.
+
+- Criteria: https://pse.komdigi.go.id/panduan/kriteria-pendaftaran-pse-lingkup-privat
+- FAQ: https://pse.komdigi.go.id/pertanyaan-umum
+- PP 71/2019 official JDIH: https://jdih.komdigi.go.id/produk_hukum/view/id/695/t/common
+
+## 4. Competition and platform rules
+
+Rules vary by competition. Kaggle requires participants to accept the relevant competition rules; official pages describe constraints on external data, runtime, internet access, and submission format. Current Playground rules prohibit private sharing of competition code outside a team during the competition period unless specifically permitted. Some events impose separate data-use, licensing, or winner obligations.
+
+Do not assume that a coach can share code with a tool, or that a tool can retain it. Before accepting a notebook, confirm:
+
+1. The exact event and rule version.
+2. Whether coach review and third-party transfer are permitted.
+3. Whether the notebook includes competition data or another party’s code.
+4. Who owns the code and can authorize review.
+5. Whether the data license allows this use.
+
+If any answer is unclear, use synthetic or completed-event material instead.
+
+- Kaggle competition documentation: https://www.kaggle.com/docs/competitions
+- Kaggle notebook documentation: https://www.kaggle.com/docs/notebooks
+- Example current rules: https://www.kaggle.com/competitions/playground-series/rules
+- Kaggle terms: https://www.kaggle.com/terms
+- Indonesian Copyright Law record: https://peraturan.bpk.go.id/Details/38690/uu-no-28-tahun-2014
+
+## 5. Untrusted code and execution
+
+The MVP must not execute notebooks. Jupyter’s security documentation explains that notebook execution is arbitrary code execution and that untrusted notebook outputs can contain active HTML/JavaScript. Parse notebooks as data, render source as escaped text, and never execute embedded cells.
+
+If a future version executes code, require an isolated per-job environment, deny network egress by default, no credentials or host mounts, strict resource/time limits, output sanitization, ephemeral cleanup, monitoring, and a security review by an experienced professional. A basic container is not sufficient assurance.
+
+- Jupyter security: https://jupyter-server.readthedocs.io/en/latest/operators/security.html
+- Docker rootless: https://docs.docker.com/engine/security/rootless/
+- Docker seccomp: https://docs.docker.com/engine/security/seccomp/
+- gVisor security: https://gvisor.dev/docs/architecture_guide/intro/
+
+## 6. Founder and operational responsibility
+
+Because the founder is 16, involve a parent/guardian in paid pilots, contracts, provider accounts, customer commitments, and data-handling decisions. Check individual provider age and account terms. Before public launch, have an adult/qualified professional review privacy notice, terms, data retention, PSE applicability, payment arrangements, and incident response.
+
+## 7. Current synthetic-MVP checks and later launch review
+
+- [x] Deterministic mode makes no external content request; optional AI has explicit opt-in and is off by default.
+- [x] No user content is intentionally written to logs, analytics, or a database.
+- [x] File size, cell count, and request body size are bounded.
+- [x] Malformed notebook input returns a finding instead of a pass.
+- [x] Notebook HTML/JavaScript is not rendered as active content and notebook cells are not executed.
+- [x] Suspected secret values are redacted in findings; pattern matching can miss secrets.
+- [ ] Before any real artifact review, confirm exact rules, sharing permission, ownership, and qualified privacy review.
+- [ ] Privacy/data-flow documents match actual behavior.
+- [ ] Parent/guardian and qualified professional review completed before public commercial use.
+- [ ] PSE applicability checked with current Komdigi guidance.

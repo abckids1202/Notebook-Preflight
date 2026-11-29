@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-026",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "prediction_alignment_or_train_test_pattern",
+  "rule_id": "R-050",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Notebook selects a column absent from the supplied test schema.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "test_y = test[\"label\"]"
+    },
+    {
+      "source_file": "input_files/test.csv",
+      "line": 1,
+      "excerpt": "id,feature"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-050: A reference to a column absent from the declared test schema is a definite schema mismatch; it is not evidence that leakage occurred."
+    }
+  ],
+  "expected_reason": "The test schema declares only id and feature, while the code selects label. This is an exact missing-column mismatch, not a conclusion about leakage.",
+  "expected_findings": [
+    {
+      "rule_id": "R-050",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Notebook selects a column absent from the supplied test schema.",
+      "expected_reason": "The test schema declares only id and feature, while the code selects label. This is an exact missing-column mismatch, not a conclusion about leakage.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "test_y = test[\"label\"]"
+        },
+        {
+          "source_file": "input_files/test.csv",
+          "line": 1,
+          "excerpt": "id,feature"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-050: A reference to a column absent from the declared test schema is a definite schema mismatch; it is not evidence that leakage occurred."
+        }
+      ],
+      "category": "prediction_alignment"
+    }
+  ]
+}

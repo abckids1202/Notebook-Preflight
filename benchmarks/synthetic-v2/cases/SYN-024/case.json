@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-024",
+  "check_id": "prediction_alignment",
+  "family": "leakage_alignment",
+  "split": "holdout",
+  "template_group": "SYN-024",
+  "title": "Predictions retain the supplied test-row order",
+  "case_path": "cases/SYN-024",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "no_issue_found",
+    "code": "aligned_pattern_control",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+  "limitation": "No suspicious pattern found is not proof that predictions are correct.",
+  "check_type": "heuristic",
+  "scenario": "Predictions retain the supplied test-row order"
+}

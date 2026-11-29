@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-006",
+  "check_id": "path_resolution",
+  "family": "file_path",
+  "split": "holdout",
+  "template_group": "SYN-006",
+  "title": "Relative path with unspecified working directory",
+  "case_path": "cases/SYN-006",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "not_checked",
+    "code": "working_directory_unspecified",
+    "evidence_location": "profile.json#/working_directory"
+  },
+  "requirement_id": "PROFILE-SYN-001.files.working_directory",
+  "limitation": "The checker must not guess a runtime working directory.",
+  "check_type": "deterministic",
+  "scenario": "Relative path with unspecified working directory"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-010",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "input_file_or_notebook_structure",
+  "rule_id": "R-017",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Required evaluation file is missing.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "pd.read_csv(\"input_files/evaluation.csv\")"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-017: The bundle supplies input_files/evaluation.csv."
+    },
+    {
+      "missing_file": "input_files/evaluation.csv"
+    }
+  ],
+  "expected_reason": "The code references input_files/evaluation.csv, which is not included in this case bundle.",
+  "expected_findings": [
+    {
+      "rule_id": "R-017",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Required evaluation file is missing.",
+      "expected_reason": "The code references input_files/evaluation.csv, which is not included in this case bundle.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "pd.read_csv(\"input_files/evaluation.csv\")"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-017: The bundle supplies input_files/evaluation.csv."
+        },
+        {
+          "missing_file": "input_files/evaluation.csv"
+        }
+      ],
+      "category": "input_file_or_notebook_structure"
+    }
+  ]
+}

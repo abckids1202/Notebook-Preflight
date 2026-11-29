@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "file": "submission.csv",
+  "required_columns": [
+    "id",
+    "prediction"
+  ],
+  "column_order_matters": true,
+  "allow_extra_columns": false,
+  "expected_row_count": 3,
+  "non_null_columns": [
+    "id",
+    "prediction"
+  ],
+  "unique_columns": [
+    "id"
+  ],
+  "expected_ids": [
+    641,
+    642,
+    643
+  ],
+  "id_order_matters": true
+}

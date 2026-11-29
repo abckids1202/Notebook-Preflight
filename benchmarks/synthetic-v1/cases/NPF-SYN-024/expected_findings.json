@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-024",
+  "expected_outcome": "heuristic",
+  "should_flag": true,
+  "category": "package_or_runtime_rule",
+  "rule_id": "R-045",
+  "severity": "warning",
+  "certainty": "heuristic",
+  "summary": "Review needed: visible delay is far longer than the runtime budget.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "time.sleep(3600)"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-045: The notebook runtime budget is 90 seconds."
+    }
+  ],
+  "expected_reason": "time.sleep(3600) is a one-hour wait, but this static observation does not measure notebook runtime or prove the cell executes.",
+  "expected_findings": [
+    {
+      "rule_id": "R-045",
+      "certainty": "heuristic",
+      "severity": "warning",
+      "summary": "Review needed: visible delay is far longer than the runtime budget.",
+      "expected_reason": "time.sleep(3600) is a one-hour wait, but this static observation does not measure notebook runtime or prove the cell executes.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "time.sleep(3600)"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-045: The notebook runtime budget is 90 seconds."
+        }
+      ],
+      "category": "runtime_rule"
+    }
+  ]
+}

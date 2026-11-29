@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-018",
+  "status": "needs_coach_review",
+  "code": "visible_disallowed_import",
+  "evidence_location": "notebook.ipynb#/cells/0",
+  "requirement_id": "PROFILE-SYN-001.runtime.allowed_packages",
+  "limitation": "Imports can be dynamic or aliased; this is a coach-review signal.",
+  "check_type": "heuristic"
+}

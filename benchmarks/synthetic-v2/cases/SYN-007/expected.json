@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-007",
+  "status": "issue_found",
+  "code": "output_filename_mismatch",
+  "evidence_location": "profile.json#/expected_output_filename",
+  "requirement_id": "PROFILE-SYN-001.output.filename",
+  "limitation": "A static file inventory does not prove which file the competition platform receives.",
+  "check_type": "deterministic"
+}

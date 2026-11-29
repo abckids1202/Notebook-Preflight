@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-005",
+  "check_id": "required_file",
+  "family": "file_path",
+  "split": "development",
+  "template_group": "SYN-005",
+  "title": "Profile-required file is absent",
+  "case_path": "cases/SYN-005",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "required_file_missing",
+    "evidence_location": "profile.json#/required_files/data/required.csv"
+  },
+  "requirement_id": "PROFILE-SYN-001.files.required_files",
+  "limitation": "A visible path reference does not prove the code reaches or uses that line.",
+  "check_type": "deterministic",
+  "scenario": "Profile-required file is absent"
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-014",
+  "status": "issue_found",
+  "code": "id_order_mismatch",
+  "evidence_location": "outputs/submission.csv#id",
+  "requirement_id": "PROFILE-SYN-001.output.ordered_ids",
+  "limitation": "Order is checked only because this synthetic profile explicitly requires it.",
+  "check_type": "deterministic"
+}

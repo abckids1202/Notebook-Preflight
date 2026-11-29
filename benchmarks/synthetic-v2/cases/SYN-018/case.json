@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-018",
+  "check_id": "disallowed_package",
+  "family": "runtime_rules",
+  "split": "development",
+  "template_group": "SYN-018",
+  "title": "Visible import conflicts with the synthetic allowed-package list",
+  "case_path": "cases/SYN-018",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "needs_coach_review",
+    "code": "visible_disallowed_import",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "PROFILE-SYN-001.runtime.allowed_packages",
+  "limitation": "Imports can be dynamic or aliased; this is a coach-review signal.",
+  "check_type": "heuristic",
+  "scenario": "Visible import conflicts with the synthetic allowed-package list"
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-016",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "submission_output",
+  "rule_id": "R-029",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Submission columns do not match the required schema.",
+  "evidence": [
+    {
+      "source_file": "submission.csv",
+      "line": 1,
+      "excerpt": "id,target"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-029: submission.csv must have exactly the ordered columns id,prediction."
+    }
+  ],
+  "expected_reason": "The output header is id,target, while the fictional rule requires id,prediction in that order.",
+  "expected_findings": [
+    {
+      "rule_id": "R-029",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Submission columns do not match the required schema.",
+      "expected_reason": "The output header is id,target, while the fictional rule requires id,prediction in that order.",
+      "evidence": [
+        {
+          "source_file": "submission.csv",
+          "line": 1,
+          "excerpt": "id,target"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-029: submission.csv must have exactly the ordered columns id,prediction."
+        }
+      ],
+      "category": "submission_schema"
+    }
+  ]
+}

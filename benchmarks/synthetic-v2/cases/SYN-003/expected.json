@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-003",
+  "status": "issue_found",
+  "code": "invalid_json",
+  "evidence_location": "notebook.ipynb#document",
+  "requirement_id": "none",
+  "limitation": "Reports JSON syntax only; no notebook code is executed.",
+  "check_type": "deterministic"
+}

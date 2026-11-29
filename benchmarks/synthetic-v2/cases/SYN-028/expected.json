@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-028",
+  "status": "not_checked",
+  "code": "network_rule_unspecified",
+  "evidence_location": "profile.json#/network_allowed",
+  "requirement_id": "PROFILE-SYN-001.runtime.network_allowed",
+  "limitation": "A visible signal is not a rule conflict when the requirement is unknown.",
+  "check_type": "deterministic"
+}

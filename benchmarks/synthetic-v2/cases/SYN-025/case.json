@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-025",
+  "check_id": "missing_schema",
+  "family": "abstention",
+  "split": "development",
+  "template_group": "SYN-025",
+  "title": "Expected output schema is absent",
+  "case_path": "cases/SYN-025",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "not_checked",
+    "code": "output_schema_missing",
+    "evidence_location": "profile.json#/output_schema"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.columns",
+  "limitation": "No output-schema pass is possible without expected values.",
+  "check_type": "deterministic",
+  "scenario": "Expected output schema is absent"
+}

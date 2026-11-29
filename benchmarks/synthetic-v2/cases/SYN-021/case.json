@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-021",
+  "check_id": "train_test_pattern",
+  "family": "leakage_alignment",
+  "split": "development",
+  "template_group": "SYN-021",
+  "title": "Combined train/test transform is a suspicious static pattern",
+  "case_path": "cases/SYN-021",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "needs_coach_review",
+    "code": "possible_train_test_mixing",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+  "limitation": "This pattern is not proof of leakage; context and competition rules matter.",
+  "check_type": "heuristic",
+  "scenario": "Combined train/test transform is a suspicious static pattern"
+}

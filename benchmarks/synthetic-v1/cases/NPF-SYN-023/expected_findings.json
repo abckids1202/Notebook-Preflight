@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-023",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "package_or_runtime_rule",
+  "rule_id": "R-043",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Visible import is outside the allowed package list.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "import xgboost"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-043: Allowed packages are Python standard library and numpy only."
+    }
+  ],
+  "expected_reason": "The notebook imports xgboost; the fictional package allowlist contains only standard-library modules and numpy.",
+  "expected_findings": [
+    {
+      "rule_id": "R-043",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Visible import is outside the allowed package list.",
+      "expected_reason": "The notebook imports xgboost; the fictional package allowlist contains only standard-library modules and numpy.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "import xgboost"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-043: Allowed packages are Python standard library and numpy only."
+        }
+      ],
+      "category": "package_rule"
+    }
+  ]
+}

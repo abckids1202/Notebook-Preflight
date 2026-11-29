@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-027",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "prediction_alignment_or_train_test_pattern",
+  "rule_id": "R-052",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "IDs are reordered independently of their predictions.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "{\"id\": sorted(original_ids), \"prediction\": predictions}"
+    },
+    {
+      "source_file": "input_files/test.csv",
+      "detail": "ID sequence is 30,10,20"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-052: The input row order is significant; do not reorder IDs independently of predictions."
+    }
+  ],
+  "expected_reason": "Input IDs are 30,10,20; predictions stay in that order while sorted IDs become 10,20,30, changing the ID-to-prediction pairing.",
+  "expected_findings": [
+    {
+      "rule_id": "R-052",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "IDs are reordered independently of their predictions.",
+      "expected_reason": "Input IDs are 30,10,20; predictions stay in that order while sorted IDs become 10,20,30, changing the ID-to-prediction pairing.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "{\"id\": sorted(original_ids), \"prediction\": predictions}"
+        },
+        {
+          "source_file": "input_files/test.csv",
+          "detail": "ID sequence is 30,10,20"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-052: The input row order is significant; do not reorder IDs independently of predictions."
+        }
+      ],
+      "category": "prediction_alignment"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-006",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "input_file_or_notebook_structure",
+  "rule_id": "R-011",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Required input file is missing.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "pd.read_csv(\"input_files/train.csv\")"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-011: The case bundle must include input_files/train.csv."
+    },
+    {
+      "missing_file": "input_files/train.csv"
+    }
+  ],
+  "expected_reason": "The notebook references input_files/train.csv and the case package does not contain that file.",
+  "expected_findings": [
+    {
+      "rule_id": "R-011",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Required input file is missing.",
+      "expected_reason": "The notebook references input_files/train.csv and the case package does not contain that file.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "pd.read_csv(\"input_files/train.csv\")"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-011: The case bundle must include input_files/train.csv."
+        },
+        {
+          "missing_file": "input_files/train.csv"
+        }
+      ],
+      "category": "input_file_or_notebook_structure"
+    }
+  ]
+}

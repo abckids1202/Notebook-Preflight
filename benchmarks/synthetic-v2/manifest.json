@@ -1,0 +1,679 @@
+{
+  "corpus_name": "Notebook Preflight Synthetic Benchmark Corpus",
+  "corpus_version": "synthetic-v2",
+  "created_date": "2026-11-29",
+  "synthetic_only": true,
+  "customer_validation_evidence": false,
+  "interviews_status": "skipped_by_founder_preference",
+  "demand_status": "unvalidated",
+  "notebook_execution_permitted": false,
+  "profile": "PROFILE-SYN-001",
+  "case_count": 28,
+  "development_count": 20,
+  "holdout_count": 8,
+  "split_policy": "Reserve eight varied cases before evaluation. Each case has a distinct fixture template group. This split is not blind because the benchmark and checker were authored in the same work session; treat it as a conformance smoke set, not an independent accuracy estimate.",
+  "development_ids": [
+    "SYN-001",
+    "SYN-003",
+    "SYN-005",
+    "SYN-007",
+    "SYN-008",
+    "SYN-009",
+    "SYN-010",
+    "SYN-012",
+    "SYN-013",
+    "SYN-014",
+    "SYN-015",
+    "SYN-017",
+    "SYN-018",
+    "SYN-019",
+    "SYN-021",
+    "SYN-022",
+    "SYN-023",
+    "SYN-025",
+    "SYN-026",
+    "SYN-027"
+  ],
+  "holdout_ids": [
+    "SYN-002",
+    "SYN-004",
+    "SYN-006",
+    "SYN-011",
+    "SYN-016",
+    "SYN-020",
+    "SYN-024",
+    "SYN-028"
+  ],
+  "cases": [
+    {
+      "case_id": "SYN-001",
+      "check_id": "clean_control",
+      "family": "clean_control",
+      "split": "development",
+      "template_group": "SYN-001",
+      "title": "Clean control with all stated inputs and output",
+      "case_path": "cases/SYN-001",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "data/required.csv",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "no_issue_found",
+        "code": "clean_control",
+        "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv"
+      },
+      "requirement_id": "PROFILE-SYN-001",
+      "limitation": "A static clean result does not prove the notebook executes or is compliant with a real event.",
+      "check_type": "deterministic",
+      "scenario": "Clean control with all stated inputs and output"
+    },
+    {
+      "case_id": "SYN-002",
+      "check_id": "clean_control",
+      "family": "clean_control",
+      "split": "holdout",
+      "template_group": "SYN-002",
+      "title": "Clean control with an alternate fixture structure",
+      "case_path": "cases/SYN-002",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "data/observations.csv",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "no_issue_found",
+        "code": "clean_control",
+        "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv"
+      },
+      "requirement_id": "PROFILE-SYN-001",
+      "limitation": "An alternate synthetic template remains too small to represent real notebooks.",
+      "check_type": "deterministic",
+      "scenario": "Clean control with an alternate fixture structure"
+    },
+    {
+      "case_id": "SYN-003",
+      "check_id": "notebook_structure",
+      "family": "notebook_structure",
+      "split": "development",
+      "template_group": "SYN-003",
+      "title": "Malformed notebook JSON",
+      "case_path": "cases/SYN-003",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "invalid_json",
+        "evidence_location": "notebook.ipynb#document"
+      },
+      "requirement_id": "none",
+      "limitation": "Reports JSON syntax only; no notebook code is executed.",
+      "check_type": "deterministic",
+      "scenario": "Malformed notebook JSON"
+    },
+    {
+      "case_id": "SYN-004",
+      "check_id": "notebook_structure",
+      "family": "notebook_structure",
+      "split": "holdout",
+      "template_group": "SYN-004",
+      "title": "Valid JSON with malformed notebook cell structure",
+      "case_path": "cases/SYN-004",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "invalid_notebook_structure",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "none",
+      "limitation": "The validator checks a bounded subset of nbformat structure and does not execute the notebook.",
+      "check_type": "deterministic",
+      "scenario": "Valid JSON with malformed notebook cell structure"
+    },
+    {
+      "case_id": "SYN-005",
+      "check_id": "required_file",
+      "family": "file_path",
+      "split": "development",
+      "template_group": "SYN-005",
+      "title": "Profile-required file is absent",
+      "case_path": "cases/SYN-005",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "required_file_missing",
+        "evidence_location": "profile.json#/required_files/data/required.csv"
+      },
+      "requirement_id": "PROFILE-SYN-001.files.required_files",
+      "limitation": "A visible path reference does not prove the code reaches or uses that line.",
+      "check_type": "deterministic",
+      "scenario": "Profile-required file is absent"
+    },
+    {
+      "case_id": "SYN-006",
+      "check_id": "path_resolution",
+      "family": "file_path",
+      "split": "holdout",
+      "template_group": "SYN-006",
+      "title": "Relative path with unspecified working directory",
+      "case_path": "cases/SYN-006",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "not_checked",
+        "code": "working_directory_unspecified",
+        "evidence_location": "profile.json#/working_directory"
+      },
+      "requirement_id": "PROFILE-SYN-001.files.working_directory",
+      "limitation": "The checker must not guess a runtime working directory.",
+      "check_type": "deterministic",
+      "scenario": "Relative path with unspecified working directory"
+    },
+    {
+      "case_id": "SYN-007",
+      "check_id": "output_filename",
+      "family": "submission_output",
+      "split": "development",
+      "template_group": "SYN-007",
+      "title": "Output has the wrong filename",
+      "case_path": "cases/SYN-007",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/predictions.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "output_filename_mismatch",
+        "evidence_location": "profile.json#/expected_output_filename"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.filename",
+      "limitation": "A static file inventory does not prove which file the competition platform receives.",
+      "check_type": "deterministic",
+      "scenario": "Output has the wrong filename"
+    },
+    {
+      "case_id": "SYN-008",
+      "check_id": "output_missing",
+      "family": "submission_output",
+      "split": "development",
+      "template_group": "SYN-008",
+      "title": "Required submission output is absent",
+      "case_path": "cases/SYN-008",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "output_file_missing",
+        "evidence_location": "profile.json#/expected_output_filename"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.filename",
+      "limitation": "The checker can only assess files supplied to it.",
+      "check_type": "deterministic",
+      "scenario": "Required submission output is absent"
+    },
+    {
+      "case_id": "SYN-009",
+      "check_id": "output_columns",
+      "family": "submission_output",
+      "split": "development",
+      "template_group": "SYN-009",
+      "title": "Required prediction column is missing",
+      "case_path": "cases/SYN-009",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "missing_columns",
+        "evidence_location": "outputs/submission.csv#header"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.columns",
+      "limitation": "A header check cannot establish semantic correctness of values.",
+      "check_type": "deterministic",
+      "scenario": "Required prediction column is missing"
+    },
+    {
+      "case_id": "SYN-010",
+      "check_id": "output_columns",
+      "family": "submission_output",
+      "split": "development",
+      "template_group": "SYN-010",
+      "title": "Wrong identifier column name",
+      "case_path": "cases/SYN-010",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "missing_columns",
+        "evidence_location": "outputs/submission.csv#header"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.columns",
+      "limitation": "Do not infer aliases or rename columns automatically.",
+      "check_type": "deterministic",
+      "scenario": "Wrong identifier column name"
+    },
+    {
+      "case_id": "SYN-011",
+      "check_id": "output_row_count",
+      "family": "submission_output",
+      "split": "holdout",
+      "template_group": "SYN-011",
+      "title": "Output row count differs from explicit expectation",
+      "case_path": "cases/SYN-011",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "row_count_mismatch",
+        "evidence_location": "outputs/submission.csv#rows"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.row_count",
+      "limitation": "A count mismatch is exact only when the profile specifies the expected count.",
+      "check_type": "deterministic",
+      "scenario": "Output row count differs from explicit expectation"
+    },
+    {
+      "case_id": "SYN-012",
+      "check_id": "prediction_ids",
+      "family": "prediction_ids",
+      "split": "development",
+      "template_group": "SYN-012",
+      "title": "Expected prediction ID is missing",
+      "case_path": "cases/SYN-012",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "missing_ids",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.expected_ids",
+      "limitation": "Requires an expressly supplied reference ID list.",
+      "check_type": "deterministic",
+      "scenario": "Expected prediction ID is missing"
+    },
+    {
+      "case_id": "SYN-013",
+      "check_id": "prediction_ids",
+      "family": "prediction_ids",
+      "split": "development",
+      "template_group": "SYN-013",
+      "title": "Prediction IDs contain a duplicate",
+      "case_path": "cases/SYN-013",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "duplicate_ids",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.unique_ids",
+      "limitation": "Duplicate detection does not establish why the duplicate occurred.",
+      "check_type": "deterministic",
+      "scenario": "Prediction IDs contain a duplicate"
+    },
+    {
+      "case_id": "SYN-014",
+      "check_id": "prediction_ids",
+      "family": "prediction_ids",
+      "split": "development",
+      "template_group": "SYN-014",
+      "title": "Prediction IDs are reordered when order is explicitly required",
+      "case_path": "cases/SYN-014",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "id_order_mismatch",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.ordered_ids",
+      "limitation": "Order is checked only because this synthetic profile explicitly requires it.",
+      "check_type": "deterministic",
+      "scenario": "Prediction IDs are reordered when order is explicitly required"
+    },
+    {
+      "case_id": "SYN-015",
+      "check_id": "prediction_ids",
+      "family": "prediction_ids",
+      "split": "development",
+      "template_group": "SYN-015",
+      "title": "Output includes an unexpected ID",
+      "case_path": "cases/SYN-015",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "issue_found",
+        "code": "unexpected_ids",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.expected_ids",
+      "limitation": "Requires an expressly supplied reference ID list.",
+      "check_type": "deterministic",
+      "scenario": "Output includes an unexpected ID"
+    },
+    {
+      "case_id": "SYN-016",
+      "check_id": "prediction_ids",
+      "family": "prediction_ids",
+      "split": "holdout",
+      "template_group": "SYN-016",
+      "title": "Reference ID list is missing",
+      "case_path": "cases/SYN-016",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json",
+        "outputs/submission.csv"
+      ],
+      "expected": {
+        "status": "not_checked",
+        "code": "reference_ids_missing",
+        "evidence_location": "profile.json#/expected_ids"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.expected_ids",
+      "limitation": "The checker must not infer identifiers from a notebook or file name.",
+      "check_type": "deterministic",
+      "scenario": "Reference ID list is missing"
+    },
+    {
+      "case_id": "SYN-017",
+      "check_id": "install_rule",
+      "family": "runtime_rules",
+      "split": "development",
+      "template_group": "SYN-017",
+      "title": "Visible package-install command conflicts with an explicit rule",
+      "case_path": "cases/SYN-017",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "visible_install_command",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "PROFILE-SYN-001.runtime.installation_allowed",
+      "limitation": "Static presence does not prove the command executed or violated event rules.",
+      "check_type": "heuristic",
+      "scenario": "Visible package-install command conflicts with an explicit rule"
+    },
+    {
+      "case_id": "SYN-018",
+      "check_id": "disallowed_package",
+      "family": "runtime_rules",
+      "split": "development",
+      "template_group": "SYN-018",
+      "title": "Visible import conflicts with the synthetic allowed-package list",
+      "case_path": "cases/SYN-018",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "visible_disallowed_import",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "PROFILE-SYN-001.runtime.allowed_packages",
+      "limitation": "Imports can be dynamic or aliased; this is a coach-review signal.",
+      "check_type": "heuristic",
+      "scenario": "Visible import conflicts with the synthetic allowed-package list"
+    },
+    {
+      "case_id": "SYN-019",
+      "check_id": "network_rule",
+      "family": "runtime_rules",
+      "split": "development",
+      "template_group": "SYN-019",
+      "title": "Visible network call conflicts with an explicit no-network rule",
+      "case_path": "cases/SYN-019",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "visible_network_call",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "PROFILE-SYN-001.runtime.network_allowed",
+      "limitation": "Static presence does not prove the request executed.",
+      "check_type": "heuristic",
+      "scenario": "Visible network call conflicts with an explicit no-network rule"
+    },
+    {
+      "case_id": "SYN-020",
+      "check_id": "command_decoy",
+      "family": "runtime_rules",
+      "split": "holdout",
+      "template_group": "SYN-020",
+      "title": "Command-like text appears only in a string and comment",
+      "case_path": "cases/SYN-020",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "no_issue_found",
+        "code": "command_text_not_invoked",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "none",
+      "limitation": "Static parsing can miss dynamic construction or execution mechanisms.",
+      "check_type": "heuristic",
+      "scenario": "Command-like text appears only in a string and comment"
+    },
+    {
+      "case_id": "SYN-021",
+      "check_id": "train_test_pattern",
+      "family": "leakage_alignment",
+      "split": "development",
+      "template_group": "SYN-021",
+      "title": "Combined train/test transform is a suspicious static pattern",
+      "case_path": "cases/SYN-021",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "possible_train_test_mixing",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+      "limitation": "This pattern is not proof of leakage; context and competition rules matter.",
+      "check_type": "heuristic",
+      "scenario": "Combined train/test transform is a suspicious static pattern"
+    },
+    {
+      "case_id": "SYN-022",
+      "check_id": "test_label_pattern",
+      "family": "leakage_alignment",
+      "split": "development",
+      "template_group": "SYN-022",
+      "title": "Code visibly selects a target field from a synthetic test frame",
+      "case_path": "cases/SYN-022",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "possible_test_label_access",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+      "limitation": "A static token pattern may be legitimate or misleading in context.",
+      "check_type": "heuristic",
+      "scenario": "Code visibly selects a target field from a synthetic test frame"
+    },
+    {
+      "case_id": "SYN-023",
+      "check_id": "prediction_alignment",
+      "family": "leakage_alignment",
+      "split": "development",
+      "template_group": "SYN-023",
+      "title": "IDs are sorted without a visible matching prediction permutation",
+      "case_path": "cases/SYN-023",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "possible_prediction_misalignment",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+      "limitation": "Static inspection cannot reliably follow all data transformations.",
+      "check_type": "heuristic",
+      "scenario": "IDs are sorted without a visible matching prediction permutation"
+    },
+    {
+      "case_id": "SYN-024",
+      "check_id": "prediction_alignment",
+      "family": "leakage_alignment",
+      "split": "holdout",
+      "template_group": "SYN-024",
+      "title": "Predictions retain the supplied test-row order",
+      "case_path": "cases/SYN-024",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "no_issue_found",
+        "code": "aligned_pattern_control",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+      "limitation": "No suspicious pattern found is not proof that predictions are correct.",
+      "check_type": "heuristic",
+      "scenario": "Predictions retain the supplied test-row order"
+    },
+    {
+      "case_id": "SYN-025",
+      "check_id": "missing_schema",
+      "family": "abstention",
+      "split": "development",
+      "template_group": "SYN-025",
+      "title": "Expected output schema is absent",
+      "case_path": "cases/SYN-025",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "not_checked",
+        "code": "output_schema_missing",
+        "evidence_location": "profile.json#/output_schema"
+      },
+      "requirement_id": "PROFILE-SYN-001.output.columns",
+      "limitation": "No output-schema pass is possible without expected values.",
+      "check_type": "deterministic",
+      "scenario": "Expected output schema is absent"
+    },
+    {
+      "case_id": "SYN-026",
+      "check_id": "ambiguous_rules",
+      "family": "abstention",
+      "split": "development",
+      "template_group": "SYN-026",
+      "title": "Synthetic profile contains conflicting runtime clauses",
+      "case_path": "cases/SYN-026",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "conflicting_profile_rules",
+        "evidence_location": "profile.json#/conflicts"
+      },
+      "requirement_id": "PROFILE-SYN-001.runtime",
+      "limitation": "The checker must not invent precedence between conflicting clauses.",
+      "check_type": "deterministic",
+      "scenario": "Synthetic profile contains conflicting runtime clauses"
+    },
+    {
+      "case_id": "SYN-027",
+      "check_id": "execution_record",
+      "family": "abstention",
+      "split": "development",
+      "template_group": "SYN-027",
+      "title": "No execution record was supplied",
+      "case_path": "cases/SYN-027",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "not_checked",
+        "code": "execution_record_missing",
+        "evidence_location": "profile.json#/execution_record"
+      },
+      "requirement_id": "PROFILE-SYN-001.execution_record",
+      "limitation": "The validation phase never executes notebooks or claims they ran cleanly.",
+      "check_type": "deterministic",
+      "scenario": "No execution record was supplied"
+    },
+    {
+      "case_id": "SYN-028",
+      "check_id": "unspecified_runtime_rule",
+      "family": "abstention",
+      "split": "holdout",
+      "template_group": "SYN-028",
+      "title": "Network signal exists but the profile has no network rule",
+      "case_path": "cases/SYN-028",
+      "inputs": [
+        "notebook.ipynb",
+        "profile.json"
+      ],
+      "expected": {
+        "status": "not_checked",
+        "code": "network_rule_unspecified",
+        "evidence_location": "profile.json#/network_allowed"
+      },
+      "requirement_id": "PROFILE-SYN-001.runtime.network_allowed",
+      "limitation": "A visible signal is not a rule conflict when the requirement is unknown.",
+      "check_type": "deterministic",
+      "scenario": "Network signal exists but the profile has no network rule"
+    }
+  ],
+  "holdout_blinded": false
+}

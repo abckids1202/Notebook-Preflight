@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-021",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "package_or_runtime_rule",
+  "rule_id": "R-039",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Visible package installation command conflicts with the runtime rule.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "%pip install fancypkg"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-039: Package installation commands are prohibited in the offline runtime."
+    }
+  ],
+  "expected_reason": "The code cell contains %pip install while the rules prohibit package installation commands.",
+  "expected_findings": [
+    {
+      "rule_id": "R-039",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Visible package installation command conflicts with the runtime rule.",
+      "expected_reason": "The code cell contains %pip install while the rules prohibit package installation commands.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "%pip install fancypkg"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-039: Package installation commands are prohibited in the offline runtime."
+        }
+      ],
+      "category": "runtime_rule"
+    }
+  ]
+}

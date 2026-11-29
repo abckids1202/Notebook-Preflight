@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-023",
+  "status": "needs_coach_review",
+  "code": "possible_prediction_misalignment",
+  "evidence_location": "notebook.ipynb#/cells/0",
+  "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+  "limitation": "Static inspection cannot reliably follow all data transformations.",
+  "check_type": "heuristic"
+}

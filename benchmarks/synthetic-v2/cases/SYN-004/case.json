@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-004",
+  "check_id": "notebook_structure",
+  "family": "notebook_structure",
+  "split": "holdout",
+  "template_group": "SYN-004",
+  "title": "Valid JSON with malformed notebook cell structure",
+  "case_path": "cases/SYN-004",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "invalid_notebook_structure",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "none",
+  "limitation": "The validator checks a bounded subset of nbformat structure and does not execute the notebook.",
+  "check_type": "deterministic",
+  "scenario": "Valid JSON with malformed notebook cell structure"
+}

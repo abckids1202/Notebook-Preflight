@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-018",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "submission_output",
+  "rule_id": "R-033",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Submission contains duplicate IDs.",
+  "evidence": [
+    {
+      "source_file": "submission.csv",
+      "detail": "ID 621 occurs on data rows 1 and 2"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-033: submission.csv must have a unique id value for each row."
+    }
+  ],
+  "expected_reason": "ID 621 occurs in two output rows, violating the unique id requirement.",
+  "expected_findings": [
+    {
+      "rule_id": "R-033",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Submission contains duplicate IDs.",
+      "expected_reason": "ID 621 occurs in two output rows, violating the unique id requirement.",
+      "evidence": [
+        {
+          "source_file": "submission.csv",
+          "detail": "ID 621 occurs on data rows 1 and 2"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-033: submission.csv must have a unique id value for each row."
+        }
+      ],
+      "category": "submission_schema"
+    }
+  ]
+}

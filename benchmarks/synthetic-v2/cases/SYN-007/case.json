@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-007",
+  "check_id": "output_filename",
+  "family": "submission_output",
+  "split": "development",
+  "template_group": "SYN-007",
+  "title": "Output has the wrong filename",
+  "case_path": "cases/SYN-007",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/predictions.csv"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "output_filename_mismatch",
+    "evidence_location": "profile.json#/expected_output_filename"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.filename",
+  "limitation": "A static file inventory does not prove which file the competition platform receives.",
+  "check_type": "deterministic",
+  "scenario": "Output has the wrong filename"
+}

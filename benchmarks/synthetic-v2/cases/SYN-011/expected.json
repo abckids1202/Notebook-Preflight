@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-011",
+  "status": "issue_found",
+  "code": "row_count_mismatch",
+  "evidence_location": "outputs/submission.csv#rows",
+  "requirement_id": "PROFILE-SYN-001.output.row_count",
+  "limitation": "A count mismatch is exact only when the profile specifies the expected count.",
+  "check_type": "deterministic"
+}

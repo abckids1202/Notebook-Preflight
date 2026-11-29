@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-007",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "input_file_or_notebook_structure",
+  "rule_id": "R-014",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Notebook input path does not match the supplied file.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "pd.read_csv(\"data/train.csv\")"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-014: Read the training data from input_files/train.csv."
+    },
+    {
+      "source_file": "input_files/train.csv",
+      "excerpt": "id,feature,target"
+    }
+  ],
+  "expected_reason": "The rules specify input_files/train.csv, while the visible read call uses data/train.csv.",
+  "expected_findings": [
+    {
+      "rule_id": "R-014",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Notebook input path does not match the supplied file.",
+      "expected_reason": "The rules specify input_files/train.csv, while the visible read call uses data/train.csv.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "pd.read_csv(\"data/train.csv\")"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-014: Read the training data from input_files/train.csv."
+        },
+        {
+          "source_file": "input_files/train.csv",
+          "excerpt": "id,feature,target"
+        }
+      ],
+      "category": "input_file_or_notebook_structure"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-011",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "required_columns_or_input_schema",
+  "rule_id": "R-019",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Required input column is missing.",
+  "evidence": [
+    {
+      "source_file": "input_files/train.csv",
+      "line": 1,
+      "excerpt": "id,mass_kg,label"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-019: input_files/train.csv must contain id, weight_kg, and label columns."
+    }
+  ],
+  "expected_reason": "The schema requires weight_kg, but the supplied header contains id, mass_kg, and label.",
+  "expected_findings": [
+    {
+      "rule_id": "R-019",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Required input column is missing.",
+      "expected_reason": "The schema requires weight_kg, but the supplied header contains id, mass_kg, and label.",
+      "evidence": [
+        {
+          "source_file": "input_files/train.csv",
+          "line": 1,
+          "excerpt": "id,mass_kg,label"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-019: input_files/train.csv must contain id, weight_kg, and label columns."
+        }
+      ],
+      "category": "input_schema"
+    }
+  ]
+}

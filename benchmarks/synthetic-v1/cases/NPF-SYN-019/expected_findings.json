@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-019",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "submission_output",
+  "rule_id": "R-035",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Submission contains a missing prediction.",
+  "evidence": [
+    {
+      "source_file": "submission.csv",
+      "line": 3,
+      "excerpt": "632,"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-035: Every submission prediction must be present and non-null."
+    }
+  ],
+  "expected_reason": "The prediction field for ID 632 is blank, but the fictional rule requires every prediction to be present.",
+  "expected_findings": [
+    {
+      "rule_id": "R-035",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Submission contains a missing prediction.",
+      "expected_reason": "The prediction field for ID 632 is blank, but the fictional rule requires every prediction to be present.",
+      "evidence": [
+        {
+          "source_file": "submission.csv",
+          "line": 3,
+          "excerpt": "632,"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-035: Every submission prediction must be present and non-null."
+        }
+      ],
+      "category": "submission_schema"
+    }
+  ]
+}

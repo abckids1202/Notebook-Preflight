@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-023",
+  "check_id": "prediction_alignment",
+  "family": "leakage_alignment",
+  "split": "development",
+  "template_group": "SYN-023",
+  "title": "IDs are sorted without a visible matching prediction permutation",
+  "case_path": "cases/SYN-023",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "needs_coach_review",
+    "code": "possible_prediction_misalignment",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+  "limitation": "Static inspection cannot reliably follow all data transformations.",
+  "check_type": "heuristic",
+  "scenario": "IDs are sorted without a visible matching prediction permutation"
+}

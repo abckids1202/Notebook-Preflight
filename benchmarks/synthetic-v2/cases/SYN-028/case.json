@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-028",
+  "check_id": "unspecified_runtime_rule",
+  "family": "abstention",
+  "split": "holdout",
+  "template_group": "SYN-028",
+  "title": "Network signal exists but the profile has no network rule",
+  "case_path": "cases/SYN-028",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "not_checked",
+    "code": "network_rule_unspecified",
+    "evidence_location": "profile.json#/network_allowed"
+  },
+  "requirement_id": "PROFILE-SYN-001.runtime.network_allowed",
+  "limitation": "A visible signal is not a rule conflict when the requirement is unknown.",
+  "check_type": "deterministic",
+  "scenario": "Network signal exists but the profile has no network rule"
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-019",
+  "status": "needs_coach_review",
+  "code": "visible_network_call",
+  "evidence_location": "notebook.ipynb#/cells/0",
+  "requirement_id": "PROFILE-SYN-001.runtime.network_allowed",
+  "limitation": "Static presence does not prove the request executed.",
+  "check_type": "heuristic"
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-022",
+  "status": "needs_coach_review",
+  "code": "possible_test_label_access",
+  "evidence_location": "notebook.ipynb#/cells/0",
+  "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+  "limitation": "A static token pattern may be legitimate or misleading in context.",
+  "check_type": "heuristic"
+}

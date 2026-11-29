@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "file": "input_files/test.csv",
+  "required_columns": [
+    "id",
+    "feature"
+  ],
+  "forbidden_columns": [
+    "label"
+  ]
+}

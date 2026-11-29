@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-024",
+  "status": "no_issue_found",
+  "code": "aligned_pattern_control",
+  "evidence_location": "notebook.ipynb#/cells/0",
+  "requirement_id": "PROFILE-SYN-001.analysis.review_only",
+  "limitation": "No suspicious pattern found is not proof that predictions are correct.",
+  "check_type": "heuristic"
+}

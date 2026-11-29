@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-028",
+  "expected_outcome": "heuristic",
+  "should_flag": true,
+  "category": "prediction_alignment_or_train_test_pattern",
+  "rule_id": "R-054",
+  "severity": "warning",
+  "certainty": "heuristic",
+  "summary": "Review needed: preprocessing is fit on combined train and test features.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 1,
+      "excerpt": "scaler.fit(combined_features)"
+    },
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 1,
+      "excerpt": "pd.concat([train[features], test[features]], ignore_index=True)"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-054: Combined train/test preprocessing is a suspicious pattern requiring review; this fixture does not assert proven leakage."
+    }
+  ],
+  "expected_reason": "The visible fit input includes both splits. Whether that violates the task policy or creates leakage requires human context; do not label it proven leakage.",
+  "expected_findings": [
+    {
+      "rule_id": "R-054",
+      "certainty": "heuristic",
+      "severity": "warning",
+      "summary": "Review needed: preprocessing is fit on combined train and test features.",
+      "expected_reason": "The visible fit input includes both splits. Whether that violates the task policy or creates leakage requires human context; do not label it proven leakage.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 1,
+          "excerpt": "scaler.fit(combined_features)"
+        },
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 1,
+          "excerpt": "pd.concat([train[features], test[features]], ignore_index=True)"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-054: Combined train/test preprocessing is a suspicious pattern requiring review; this fixture does not assert proven leakage."
+        }
+      ],
+      "category": "prediction_alignment"
+    }
+  ]
+}

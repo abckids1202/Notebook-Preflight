@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-020",
+  "status": "no_issue_found",
+  "code": "command_text_not_invoked",
+  "evidence_location": "notebook.ipynb#/cells/0",
+  "requirement_id": "none",
+  "limitation": "Static parsing can miss dynamic construction or execution mechanisms.",
+  "check_type": "heuristic"
+}

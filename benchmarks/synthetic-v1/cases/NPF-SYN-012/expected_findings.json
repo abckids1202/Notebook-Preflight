@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-012",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "required_columns_or_input_schema",
+  "rule_id": "R-022",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Required identifier column name does not match.",
+  "evidence": [
+    {
+      "source_file": "input_files/train.csv",
+      "line": 1,
+      "excerpt": "participant_id,target"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-022: The identifier column name is exactly id."
+    }
+  ],
+  "expected_reason": "The input contains participant_id instead of the required id column.",
+  "expected_findings": [
+    {
+      "rule_id": "R-022",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Required identifier column name does not match.",
+      "expected_reason": "The input contains participant_id instead of the required id column.",
+      "evidence": [
+        {
+          "source_file": "input_files/train.csv",
+          "line": 1,
+          "excerpt": "participant_id,target"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-022: The identifier column name is exactly id."
+        }
+      ],
+      "category": "input_schema"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "profile_id": "PROFILE-SYN-001",
+  "fictional": true,
+  "source_type": "synthetic_fixture",
+  "source_url": null,
+  "last_reviewed": "2026-11-29",
+  "working_directory": ".",
+  "required_files": [
+    "data/required.csv"
+  ],
+  "expected_output_filename": "submission.csv",
+  "expected_output_path": "outputs/submission.csv",
+  "output_schema": {
+    "columns": [
+      "id",
+      "prediction"
+    ]
+  },
+  "expected_row_count": 3,
+  "expected_ids": [
+    "row-001",
+    "row-002",
+    "row-003"
+  ],
+  "ordered_ids": true,
+  "unique_ids": true,
+  "installation_allowed": false,
+  "network_allowed": false,
+  "allowed_packages": [
+    "csv",
+    "json",
+    "math",
+    "numpy",
+    "pandas"
+  ],
+  "execution_record": null,
+  "conflicts": [],
+  "limitations": [
+    "Synthetic rules are not competition requirements.",
+    "Static checks cannot prove execution, compliance, safety, or absence of leakage."
+  ]
+}

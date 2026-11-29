@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-016",
+  "status": "not_checked",
+  "code": "reference_ids_missing",
+  "evidence_location": "profile.json#/expected_ids",
+  "requirement_id": "PROFILE-SYN-001.output.expected_ids",
+  "limitation": "The checker must not infer identifiers from a notebook or file name.",
+  "check_type": "deterministic"
+}

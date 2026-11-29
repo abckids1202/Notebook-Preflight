@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-013",
+  "check_id": "prediction_ids",
+  "family": "prediction_ids",
+  "split": "development",
+  "template_group": "SYN-013",
+  "title": "Prediction IDs contain a duplicate",
+  "case_path": "cases/SYN-013",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "duplicate_ids",
+    "evidence_location": "outputs/submission.csv#id"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.unique_ids",
+  "limitation": "Duplicate detection does not establish why the duplicate occurred.",
+  "check_type": "deterministic",
+  "scenario": "Prediction IDs contain a duplicate"
+}

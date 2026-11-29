@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "file": "input_files/train.csv",
+  "required_columns": [
+    "id",
+    "feature",
+    "label"
+  ],
+  "column_order_matters": false,
+  "allow_extra_columns": true
+}

@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-014",
+  "check_id": "prediction_ids",
+  "family": "prediction_ids",
+  "split": "development",
+  "template_group": "SYN-014",
+  "title": "Prediction IDs are reordered when order is explicitly required",
+  "case_path": "cases/SYN-014",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "id_order_mismatch",
+    "evidence_location": "outputs/submission.csv#id"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.ordered_ids",
+  "limitation": "Order is checked only because this synthetic profile explicitly requires it.",
+  "check_type": "deterministic",
+  "scenario": "Prediction IDs are reordered when order is explicitly required"
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-006",
+  "status": "not_checked",
+  "code": "working_directory_unspecified",
+  "evidence_location": "profile.json#/working_directory",
+  "requirement_id": "PROFILE-SYN-001.files.working_directory",
+  "limitation": "The checker must not guess a runtime working directory.",
+  "check_type": "deterministic"
+}

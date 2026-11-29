@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-026",
+  "status": "needs_coach_review",
+  "code": "conflicting_profile_rules",
+  "evidence_location": "profile.json#/conflicts",
+  "requirement_id": "PROFILE-SYN-001.runtime",
+  "limitation": "The checker must not invent precedence between conflicting clauses.",
+  "check_type": "deterministic"
+}

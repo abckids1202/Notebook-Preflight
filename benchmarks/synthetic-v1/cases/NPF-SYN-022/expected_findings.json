@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-022",
+  "expected_outcome": "heuristic",
+  "should_flag": true,
+  "category": "package_or_runtime_rule",
+  "rule_id": "R-041",
+  "severity": "warning",
+  "certainty": "heuristic",
+  "summary": "Review needed: visible outbound request pattern.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "requests.get(\"https://example.invalid/reference.csv\")"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-041: The competition runtime must not make outbound network requests."
+    }
+  ],
+  "expected_reason": "The cell contains a requests.get call and URL, but static inspection cannot establish whether the cell ran or whether network access succeeded.",
+  "expected_findings": [
+    {
+      "rule_id": "R-041",
+      "certainty": "heuristic",
+      "severity": "warning",
+      "summary": "Review needed: visible outbound request pattern.",
+      "expected_reason": "The cell contains a requests.get call and URL, but static inspection cannot establish whether the cell ran or whether network access succeeded.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "requests.get(\"https://example.invalid/reference.csv\")"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-041: The competition runtime must not make outbound network requests."
+        }
+      ],
+      "category": "runtime_rule"
+    }
+  ]
+}

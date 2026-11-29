@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-001",
+  "expected_outcome": "clean",
+  "should_flag": false,
+  "category": "clean_notebook",
+  "rule_id": null,
+  "severity": "none",
+  "certainty": "none",
+  "summary": "No finding expected.",
+  "evidence": [],
+  "expected_reason": "No finding is expected: the notebook, supplied files, and fictional rules are consistent for the checks represented by this case.",
+  "expected_findings": []
+}

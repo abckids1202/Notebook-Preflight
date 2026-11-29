@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-027",
+  "status": "not_checked",
+  "code": "execution_record_missing",
+  "evidence_location": "profile.json#/execution_record",
+  "requirement_id": "PROFILE-SYN-001.execution_record",
+  "limitation": "The validation phase never executes notebooks or claims they ran cleanly.",
+  "check_type": "deterministic"
+}

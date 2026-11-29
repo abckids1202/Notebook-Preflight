@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-014",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "required_columns_or_input_schema",
+  "rule_id": "R-025",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Required input column contains a missing value.",
+  "evidence": [
+    {
+      "source_file": "input_files/train.csv",
+      "line": 3,
+      "excerpt": "101,0.7,"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-025: id and label values in input_files/train.csv must be non-null."
+    }
+  ],
+  "expected_reason": "The second data row has an empty label, which is explicitly required to be non-null.",
+  "expected_findings": [
+    {
+      "rule_id": "R-025",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Required input column contains a missing value.",
+      "expected_reason": "The second data row has an empty label, which is explicitly required to be non-null.",
+      "evidence": [
+        {
+          "source_file": "input_files/train.csv",
+          "line": 3,
+          "excerpt": "101,0.7,"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-025: id and label values in input_files/train.csv must be non-null."
+        }
+      ],
+      "category": "input_schema"
+    }
+  ]
+}

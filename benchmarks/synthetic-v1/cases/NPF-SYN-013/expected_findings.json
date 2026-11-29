@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-013",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "required_columns_or_input_schema",
+  "rule_id": "R-023",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Input schema contains a duplicate column name.",
+  "evidence": [
+    {
+      "source_file": "input_files/train.csv",
+      "line": 1,
+      "excerpt": "id,feature,feature,label"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-023: input_files/train.csv must contain unique column names."
+    }
+  ],
+  "expected_reason": "The header lists feature twice, violating the explicit unique-column requirement.",
+  "expected_findings": [
+    {
+      "rule_id": "R-023",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Input schema contains a duplicate column name.",
+      "expected_reason": "The header lists feature twice, violating the explicit unique-column requirement.",
+      "evidence": [
+        {
+          "source_file": "input_files/train.csv",
+          "line": 1,
+          "excerpt": "id,feature,feature,label"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-023: input_files/train.csv must contain unique column names."
+        }
+      ],
+      "category": "input_schema"
+    }
+  ]
+}

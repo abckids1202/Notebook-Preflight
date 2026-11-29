@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-009",
+  "check_id": "output_columns",
+  "family": "submission_output",
+  "split": "development",
+  "template_group": "SYN-009",
+  "title": "Required prediction column is missing",
+  "case_path": "cases/SYN-009",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "missing_columns",
+    "evidence_location": "outputs/submission.csv#header"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.columns",
+  "limitation": "A header check cannot establish semantic correctness of values.",
+  "check_type": "deterministic",
+  "scenario": "Required prediction column is missing"
+}

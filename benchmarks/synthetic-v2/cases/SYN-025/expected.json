@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-025",
+  "status": "not_checked",
+  "code": "output_schema_missing",
+  "evidence_location": "profile.json#/output_schema",
+  "requirement_id": "PROFILE-SYN-001.output.columns",
+  "limitation": "No output-schema pass is possible without expected values.",
+  "check_type": "deterministic"
+}

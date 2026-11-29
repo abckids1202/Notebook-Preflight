@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-012",
+  "check_id": "prediction_ids",
+  "family": "prediction_ids",
+  "split": "development",
+  "template_group": "SYN-012",
+  "title": "Expected prediction ID is missing",
+  "case_path": "cases/SYN-012",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "missing_ids",
+    "evidence_location": "outputs/submission.csv#id"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.expected_ids",
+  "limitation": "Requires an expressly supplied reference ID list.",
+  "check_type": "deterministic",
+  "scenario": "Expected prediction ID is missing"
+}

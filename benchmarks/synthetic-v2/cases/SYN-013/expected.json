@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-013",
+  "status": "issue_found",
+  "code": "duplicate_ids",
+  "evidence_location": "outputs/submission.csv#id",
+  "requirement_id": "PROFILE-SYN-001.output.unique_ids",
+  "limitation": "Duplicate detection does not establish why the duplicate occurred.",
+  "check_type": "deterministic"
+}

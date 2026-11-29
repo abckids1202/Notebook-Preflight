@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-008",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "input_file_or_notebook_structure",
+  "rule_id": "R-015",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Required code cell is absent.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "structural_fact": "cells is an empty array"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-015: A submitted analysis notebook must contain at least one non-empty code cell."
+    }
+  ],
+  "expected_reason": "The notebook has a valid empty cells array, but the fictional requirement explicitly asks for at least one non-empty code cell.",
+  "expected_findings": [
+    {
+      "rule_id": "R-015",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Required code cell is absent.",
+      "expected_reason": "The notebook has a valid empty cells array, but the fictional requirement explicitly asks for at least one non-empty code cell.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "structural_fact": "cells is an empty array"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-015: A submitted analysis notebook must contain at least one non-empty code cell."
+        }
+      ],
+      "category": "notebook_structure"
+    }
+  ]
+}

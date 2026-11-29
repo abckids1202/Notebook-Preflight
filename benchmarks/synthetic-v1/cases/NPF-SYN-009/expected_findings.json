@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-009",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "input_file_or_notebook_structure",
+  "rule_id": "R-016",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Notebook contains no code cell.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 0,
+      "excerpt": "The analysis steps are described here, but no code is included."
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-016: The notebook must contain at least one code cell for the analysis procedure."
+    }
+  ],
+  "expected_reason": "The valid notebook contains only Markdown; the fictional rule requires at least one code cell.",
+  "expected_findings": [
+    {
+      "rule_id": "R-016",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Notebook contains no code cell.",
+      "expected_reason": "The valid notebook contains only Markdown; the fictional rule requires at least one code cell.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 0,
+          "excerpt": "The analysis steps are described here, but no code is included."
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-016: The notebook must contain at least one code cell for the analysis procedure."
+        }
+      ],
+      "category": "notebook_structure"
+    }
+  ]
+}

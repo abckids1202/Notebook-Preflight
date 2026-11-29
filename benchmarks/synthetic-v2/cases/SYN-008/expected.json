@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-008",
+  "status": "issue_found",
+  "code": "output_file_missing",
+  "evidence_location": "profile.json#/expected_output_filename",
+  "requirement_id": "PROFILE-SYN-001.output.filename",
+  "limitation": "The checker can only assess files supplied to it.",
+  "check_type": "deterministic"
+}

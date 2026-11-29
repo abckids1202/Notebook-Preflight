@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-020",
+  "check_id": "command_decoy",
+  "family": "runtime_rules",
+  "split": "holdout",
+  "template_group": "SYN-020",
+  "title": "Command-like text appears only in a string and comment",
+  "case_path": "cases/SYN-020",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "no_issue_found",
+    "code": "command_text_not_invoked",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "none",
+  "limitation": "Static parsing can miss dynamic construction or execution mechanisms.",
+  "check_type": "heuristic",
+  "scenario": "Command-like text appears only in a string and comment"
+}

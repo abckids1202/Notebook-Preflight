@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-017",
+  "check_id": "install_rule",
+  "family": "runtime_rules",
+  "split": "development",
+  "template_group": "SYN-017",
+  "title": "Visible package-install command conflicts with an explicit rule",
+  "case_path": "cases/SYN-017",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "needs_coach_review",
+    "code": "visible_install_command",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "PROFILE-SYN-001.runtime.installation_allowed",
+  "limitation": "Static presence does not prove the command executed or violated event rules.",
+  "check_type": "heuristic",
+  "scenario": "Visible package-install command conflicts with an explicit rule"
+}

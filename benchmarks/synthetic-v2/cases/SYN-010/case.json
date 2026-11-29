@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-010",
+  "check_id": "output_columns",
+  "family": "submission_output",
+  "split": "development",
+  "template_group": "SYN-010",
+  "title": "Wrong identifier column name",
+  "case_path": "cases/SYN-010",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "missing_columns",
+    "evidence_location": "outputs/submission.csv#header"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.columns",
+  "limitation": "Do not infer aliases or rename columns automatically.",
+  "check_type": "deterministic",
+  "scenario": "Wrong identifier column name"
+}

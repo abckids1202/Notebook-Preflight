@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-016",
+  "check_id": "prediction_ids",
+  "family": "prediction_ids",
+  "split": "holdout",
+  "template_group": "SYN-016",
+  "title": "Reference ID list is missing",
+  "case_path": "cases/SYN-016",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "not_checked",
+    "code": "reference_ids_missing",
+    "evidence_location": "profile.json#/expected_ids"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.expected_ids",
+  "limitation": "The checker must not infer identifiers from a notebook or file name.",
+  "check_type": "deterministic",
+  "scenario": "Reference ID list is missing"
+}

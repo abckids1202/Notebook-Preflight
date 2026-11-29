@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-019",
+  "check_id": "network_rule",
+  "family": "runtime_rules",
+  "split": "development",
+  "template_group": "SYN-019",
+  "title": "Visible network call conflicts with an explicit no-network rule",
+  "case_path": "cases/SYN-019",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "needs_coach_review",
+    "code": "visible_network_call",
+    "evidence_location": "notebook.ipynb#/cells/0"
+  },
+  "requirement_id": "PROFILE-SYN-001.runtime.network_allowed",
+  "limitation": "Static presence does not prove the request executed.",
+  "check_type": "heuristic",
+  "scenario": "Visible network call conflicts with an explicit no-network rule"
+}

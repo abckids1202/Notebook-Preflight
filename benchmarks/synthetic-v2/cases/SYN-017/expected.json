@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-017",
+  "status": "needs_coach_review",
+  "code": "visible_install_command",
+  "evidence_location": "notebook.ipynb#/cells/0",
+  "requirement_id": "PROFILE-SYN-001.runtime.installation_allowed",
+  "limitation": "Static presence does not prove the command executed or violated event rules.",
+  "check_type": "heuristic"
+}

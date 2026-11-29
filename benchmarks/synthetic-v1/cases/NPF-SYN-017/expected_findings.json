@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-017",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "submission_output",
+  "rule_id": "R-031",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Submission row count does not match the requirement.",
+  "evidence": [
+    {
+      "source_file": "submission.csv",
+      "data_rows": 2
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-031: submission.csv must contain exactly three data rows."
+    }
+  ],
+  "expected_reason": "The schema requires three data rows; the supplied CSV contains two.",
+  "expected_findings": [
+    {
+      "rule_id": "R-031",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Submission row count does not match the requirement.",
+      "expected_reason": "The schema requires three data rows; the supplied CSV contains two.",
+      "evidence": [
+        {
+          "source_file": "submission.csv",
+          "data_rows": 2
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-031: submission.csv must contain exactly three data rows."
+        }
+      ],
+      "category": "submission_schema"
+    }
+  ]
+}

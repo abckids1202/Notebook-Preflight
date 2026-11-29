@@ -1,0 +1,24 @@
+{
+  "case_id": "SYN-001",
+  "check_id": "clean_control",
+  "family": "clean_control",
+  "split": "development",
+  "template_group": "SYN-001",
+  "title": "Clean control with all stated inputs and output",
+  "case_path": "cases/SYN-001",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "data/required.csv",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "no_issue_found",
+    "code": "clean_control",
+    "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv"
+  },
+  "requirement_id": "PROFILE-SYN-001",
+  "limitation": "A static clean result does not prove the notebook executes or is compliant with a real event.",
+  "check_type": "deterministic",
+  "scenario": "Clean control with all stated inputs and output"
+}

@@ -1,0 +1,499 @@
+{
+  "corpus_name": "Notebook Preflight Synthetic Benchmark Corpus",
+  "corpus_version": "synthetic-v1",
+  "synthetic_only": true,
+  "customer_validation_evidence": false,
+  "description": "Thirty invented notebook review fixtures for development and evaluation. Not representative of all competition notebooks.",
+  "groups": [
+    {
+      "category": "clean_notebook",
+      "count": 5,
+      "case_ids": [
+        "NPF-SYN-001",
+        "NPF-SYN-002",
+        "NPF-SYN-003",
+        "NPF-SYN-004",
+        "NPF-SYN-005"
+      ]
+    },
+    {
+      "category": "input_file_or_notebook_structure",
+      "count": 5,
+      "case_ids": [
+        "NPF-SYN-006",
+        "NPF-SYN-007",
+        "NPF-SYN-008",
+        "NPF-SYN-009",
+        "NPF-SYN-010"
+      ]
+    },
+    {
+      "category": "required_columns_or_input_schema",
+      "count": 5,
+      "case_ids": [
+        "NPF-SYN-011",
+        "NPF-SYN-012",
+        "NPF-SYN-013",
+        "NPF-SYN-014",
+        "NPF-SYN-015"
+      ]
+    },
+    {
+      "category": "submission_output",
+      "count": 5,
+      "case_ids": [
+        "NPF-SYN-016",
+        "NPF-SYN-017",
+        "NPF-SYN-018",
+        "NPF-SYN-019",
+        "NPF-SYN-020"
+      ]
+    },
+    {
+      "category": "package_or_runtime_rule",
+      "count": 5,
+      "case_ids": [
+        "NPF-SYN-021",
+        "NPF-SYN-022",
+        "NPF-SYN-023",
+        "NPF-SYN-024",
+        "NPF-SYN-025"
+      ]
+    },
+    {
+      "category": "prediction_alignment_or_train_test_pattern",
+      "count": 5,
+      "case_ids": [
+        "NPF-SYN-026",
+        "NPF-SYN-027",
+        "NPF-SYN-028",
+        "NPF-SYN-029",
+        "NPF-SYN-030"
+      ]
+    }
+  ],
+  "case_count": 30,
+  "cases": [
+    {
+      "case_id": "NPF-SYN-001",
+      "category": "clean_notebook",
+      "short_description": "Both declared inputs exist and the notebook uses their exact paths.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-001/competition_rules.md",
+        "cases/NPF-SYN-001/expected_findings.json",
+        "cases/NPF-SYN-001/input_files/test.csv",
+        "cases/NPF-SYN-001/input_files/train.csv",
+        "cases/NPF-SYN-001/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Alder Tabletop Data 001"
+    },
+    {
+      "case_id": "NPF-SYN-002",
+      "category": "clean_notebook",
+      "short_description": "The notebook reads the supplied file using an allowed standard-library module.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-002/competition_rules.md",
+        "cases/NPF-SYN-002/expected_findings.json",
+        "cases/NPF-SYN-002/input_files/observations.csv",
+        "cases/NPF-SYN-002/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Alder Tabletop Data 002"
+    },
+    {
+      "case_id": "NPF-SYN-003",
+      "category": "clean_notebook",
+      "short_description": "The notebook preserves the supplied test-row order when pairing IDs and predictions.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-003/competition_rules.md",
+        "cases/NPF-SYN-003/expected_findings.json",
+        "cases/NPF-SYN-003/input_files/test.csv",
+        "cases/NPF-SYN-003/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Alder Tabletop Data 003"
+    },
+    {
+      "case_id": "NPF-SYN-004",
+      "category": "clean_notebook",
+      "short_description": "The visible preprocessing is fit on training rows only and then applied to test rows.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-004/competition_rules.md",
+        "cases/NPF-SYN-004/expected_findings.json",
+        "cases/NPF-SYN-004/input_files/test.csv",
+        "cases/NPF-SYN-004/input_files/train.csv",
+        "cases/NPF-SYN-004/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Alder Tabletop Data 004"
+    },
+    {
+      "case_id": "NPF-SYN-005",
+      "category": "clean_notebook",
+      "short_description": "A valid notebook with explanatory Markdown and a non-empty code cell using only allowed imports.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-005/competition_rules.md",
+        "cases/NPF-SYN-005/expected_findings.json",
+        "cases/NPF-SYN-005/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Alder Tabletop Data 005"
+    },
+    {
+      "case_id": "NPF-SYN-006",
+      "category": "input_file_or_notebook_structure",
+      "short_description": "The notebook names a required input that is not included in the case bundle.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-006/competition_rules.md",
+        "cases/NPF-SYN-006/expected_findings.json",
+        "cases/NPF-SYN-006/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Juniper Notebook Practice 006"
+    },
+    {
+      "case_id": "NPF-SYN-007",
+      "category": "input_file_or_notebook_structure",
+      "short_description": "The required file exists, but the notebook uses a different relative path.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-007/competition_rules.md",
+        "cases/NPF-SYN-007/expected_findings.json",
+        "cases/NPF-SYN-007/input_files/train.csv",
+        "cases/NPF-SYN-007/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Juniper Notebook Practice 007"
+    },
+    {
+      "case_id": "NPF-SYN-008",
+      "category": "input_file_or_notebook_structure",
+      "short_description": "The notebook JSON is valid nbformat v4, but its empty cells list violates the fictional task requirement.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-008/competition_rules.md",
+        "cases/NPF-SYN-008/expected_findings.json",
+        "cases/NPF-SYN-008/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Juniper Notebook Practice 008"
+    },
+    {
+      "case_id": "NPF-SYN-009",
+      "category": "input_file_or_notebook_structure",
+      "short_description": "The notebook has valid Markdown cells but no code cell despite an explicit code-cell requirement.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-009/competition_rules.md",
+        "cases/NPF-SYN-009/expected_findings.json",
+        "cases/NPF-SYN-009/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Juniper Notebook Practice 009"
+    },
+    {
+      "case_id": "NPF-SYN-010",
+      "category": "input_file_or_notebook_structure",
+      "short_description": "The notebook references a required evaluation file that is not supplied.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-010/competition_rules.md",
+        "cases/NPF-SYN-010/expected_findings.json",
+        "cases/NPF-SYN-010/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Juniper Notebook Practice 010"
+    },
+    {
+      "case_id": "NPF-SYN-011",
+      "category": "required_columns_or_input_schema",
+      "short_description": "Input CSV omits the required weight_kg column.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-011/competition_rules.md",
+        "cases/NPF-SYN-011/expected_findings.json",
+        "cases/NPF-SYN-011/input_files/train.csv",
+        "cases/NPF-SYN-011/input_schema.json",
+        "cases/NPF-SYN-011/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Harbor Columns Exercise 011"
+    },
+    {
+      "case_id": "NPF-SYN-012",
+      "category": "required_columns_or_input_schema",
+      "short_description": "The supplied input uses participant_id where the fictional profile requires id.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-012/competition_rules.md",
+        "cases/NPF-SYN-012/expected_findings.json",
+        "cases/NPF-SYN-012/input_files/train.csv",
+        "cases/NPF-SYN-012/input_schema.json",
+        "cases/NPF-SYN-012/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Harbor Columns Exercise 012"
+    },
+    {
+      "case_id": "NPF-SYN-013",
+      "category": "required_columns_or_input_schema",
+      "short_description": "The CSV header repeats the feature column name, conflicting with the unique-column requirement.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-013/competition_rules.md",
+        "cases/NPF-SYN-013/expected_findings.json",
+        "cases/NPF-SYN-013/input_files/train.csv",
+        "cases/NPF-SYN-013/input_schema.json",
+        "cases/NPF-SYN-013/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Harbor Columns Exercise 013"
+    },
+    {
+      "case_id": "NPF-SYN-014",
+      "category": "required_columns_or_input_schema",
+      "short_description": "A non-null label field is blank in one synthetic training row.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-014/competition_rules.md",
+        "cases/NPF-SYN-014/expected_findings.json",
+        "cases/NPF-SYN-014/input_files/train.csv",
+        "cases/NPF-SYN-014/input_schema.json",
+        "cases/NPF-SYN-014/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Harbor Columns Exercise 014"
+    },
+    {
+      "case_id": "NPF-SYN-015",
+      "category": "required_columns_or_input_schema",
+      "short_description": "All required columns exist; order differs and one extra note column is explicitly allowed.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-015/competition_rules.md",
+        "cases/NPF-SYN-015/expected_findings.json",
+        "cases/NPF-SYN-015/input_files/train.csv",
+        "cases/NPF-SYN-015/input_schema.json",
+        "cases/NPF-SYN-015/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Harbor Columns Exercise 015"
+    },
+    {
+      "case_id": "NPF-SYN-016",
+      "category": "submission_output",
+      "short_description": "The output has target instead of the required prediction column.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-016/competition_rules.md",
+        "cases/NPF-SYN-016/expected_findings.json",
+        "cases/NPF-SYN-016/notebook.ipynb",
+        "cases/NPF-SYN-016/submission.csv",
+        "cases/NPF-SYN-016/submission_schema.json"
+      ],
+      "competition_name": "Fictional Lantern Submission Lab 016"
+    },
+    {
+      "case_id": "NPF-SYN-017",
+      "category": "submission_output",
+      "short_description": "The schema expects three rows but the supplied output contains two.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-017/competition_rules.md",
+        "cases/NPF-SYN-017/expected_findings.json",
+        "cases/NPF-SYN-017/notebook.ipynb",
+        "cases/NPF-SYN-017/submission.csv",
+        "cases/NPF-SYN-017/submission_schema.json"
+      ],
+      "competition_name": "Fictional Lantern Submission Lab 017"
+    },
+    {
+      "case_id": "NPF-SYN-018",
+      "category": "submission_output",
+      "short_description": "Two output rows use the same identifier despite an explicit uniqueness rule.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-018/competition_rules.md",
+        "cases/NPF-SYN-018/expected_findings.json",
+        "cases/NPF-SYN-018/notebook.ipynb",
+        "cases/NPF-SYN-018/submission.csv",
+        "cases/NPF-SYN-018/submission_schema.json"
+      ],
+      "competition_name": "Fictional Lantern Submission Lab 018"
+    },
+    {
+      "case_id": "NPF-SYN-019",
+      "category": "submission_output",
+      "short_description": "One prediction cell is empty in a required non-null output column.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-019/competition_rules.md",
+        "cases/NPF-SYN-019/expected_findings.json",
+        "cases/NPF-SYN-019/notebook.ipynb",
+        "cases/NPF-SYN-019/submission.csv",
+        "cases/NPF-SYN-019/submission_schema.json"
+      ],
+      "competition_name": "Fictional Lantern Submission Lab 019"
+    },
+    {
+      "case_id": "NPF-SYN-020",
+      "category": "submission_output",
+      "short_description": "All expected IDs appear, but their order differs from the required reference sequence.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-020/competition_rules.md",
+        "cases/NPF-SYN-020/expected_findings.json",
+        "cases/NPF-SYN-020/notebook.ipynb",
+        "cases/NPF-SYN-020/submission.csv",
+        "cases/NPF-SYN-020/submission_schema.json"
+      ],
+      "competition_name": "Fictional Lantern Submission Lab 020"
+    },
+    {
+      "case_id": "NPF-SYN-021",
+      "category": "package_or_runtime_rule",
+      "short_description": "The notebook contains a visible install command while the fictional environment forbids package installation.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-021/competition_rules.md",
+        "cases/NPF-SYN-021/expected_findings.json",
+        "cases/NPF-SYN-021/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Cedar Offline Analysis 021"
+    },
+    {
+      "case_id": "NPF-SYN-022",
+      "category": "package_or_runtime_rule",
+      "short_description": "The notebook contains a visible HTTP request under a no-internet rule; static text alone cannot prove it ran.",
+      "expected_finding_count": 1,
+      "expected_result": "heuristic",
+      "paths": [
+        "cases/NPF-SYN-022/competition_rules.md",
+        "cases/NPF-SYN-022/expected_findings.json",
+        "cases/NPF-SYN-022/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Cedar Offline Analysis 022"
+    },
+    {
+      "case_id": "NPF-SYN-023",
+      "category": "package_or_runtime_rule",
+      "short_description": "The notebook imports xgboost although only the standard library and numpy are allowed.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-023/competition_rules.md",
+        "cases/NPF-SYN-023/expected_findings.json",
+        "cases/NPF-SYN-023/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Cedar Offline Analysis 023"
+    },
+    {
+      "case_id": "NPF-SYN-024",
+      "category": "package_or_runtime_rule",
+      "short_description": "A visible one-hour sleep is suspicious under a 90-second runtime limit but static text cannot prove total runtime.",
+      "expected_finding_count": 1,
+      "expected_result": "heuristic",
+      "paths": [
+        "cases/NPF-SYN-024/competition_rules.md",
+        "cases/NPF-SYN-024/expected_findings.json",
+        "cases/NPF-SYN-024/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Cedar Offline Analysis 024"
+    },
+    {
+      "case_id": "NPF-SYN-025",
+      "category": "package_or_runtime_rule",
+      "short_description": "The notebook uses permitted standard-library modules and has no visible install or network pattern.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-025/competition_rules.md",
+        "cases/NPF-SYN-025/expected_findings.json",
+        "cases/NPF-SYN-025/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Cedar Offline Analysis 025"
+    },
+    {
+      "case_id": "NPF-SYN-026",
+      "category": "prediction_alignment_or_train_test_pattern",
+      "short_description": "The supplied test schema has no label column, but visible code selects label from the test frame.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-026/competition_rules.md",
+        "cases/NPF-SYN-026/expected_findings.json",
+        "cases/NPF-SYN-026/input_files/test.csv",
+        "cases/NPF-SYN-026/input_schema.json",
+        "cases/NPF-SYN-026/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Quartz Prediction Workshop 026"
+    },
+    {
+      "case_id": "NPF-SYN-027",
+      "category": "prediction_alignment_or_train_test_pattern",
+      "short_description": "Input IDs are unsorted; code sorts IDs but leaves predictions in original row order before pairing them.",
+      "expected_finding_count": 1,
+      "expected_result": "definite",
+      "paths": [
+        "cases/NPF-SYN-027/competition_rules.md",
+        "cases/NPF-SYN-027/expected_findings.json",
+        "cases/NPF-SYN-027/input_files/test.csv",
+        "cases/NPF-SYN-027/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Quartz Prediction Workshop 027"
+    },
+    {
+      "case_id": "NPF-SYN-028",
+      "category": "prediction_alignment_or_train_test_pattern",
+      "short_description": "A scaler is fit on concatenated train and test features; the intended policy is train-only fitting, but static context is limited.",
+      "expected_finding_count": 1,
+      "expected_result": "heuristic",
+      "paths": [
+        "cases/NPF-SYN-028/competition_rules.md",
+        "cases/NPF-SYN-028/expected_findings.json",
+        "cases/NPF-SYN-028/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Quartz Prediction Workshop 028"
+    },
+    {
+      "case_id": "NPF-SYN-029",
+      "category": "prediction_alignment_or_train_test_pattern",
+      "short_description": "The notebook predicts in test-row order and attaches the unchanged ID series in the same order.",
+      "expected_finding_count": 0,
+      "expected_result": "clean",
+      "paths": [
+        "cases/NPF-SYN-029/competition_rules.md",
+        "cases/NPF-SYN-029/expected_findings.json",
+        "cases/NPF-SYN-029/input_files/test.csv",
+        "cases/NPF-SYN-029/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Quartz Prediction Workshop 029"
+    },
+    {
+      "case_id": "NPF-SYN-030",
+      "category": "prediction_alignment_or_train_test_pattern",
+      "short_description": "A fit call visibly passes test features and test labels; this is a suspicious pattern, not an analyzer verdict of proven leakage.",
+      "expected_finding_count": 1,
+      "expected_result": "heuristic",
+      "paths": [
+        "cases/NPF-SYN-030/competition_rules.md",
+        "cases/NPF-SYN-030/expected_findings.json",
+        "cases/NPF-SYN-030/notebook.ipynb"
+      ],
+      "competition_name": "Fictional Quartz Prediction Workshop 030"
+    }
+  ]
+}

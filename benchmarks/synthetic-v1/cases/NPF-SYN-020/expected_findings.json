@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-020",
+  "expected_outcome": "definite",
+  "should_flag": true,
+  "category": "submission_output",
+  "rule_id": "R-037",
+  "severity": "error",
+  "certainty": "definite",
+  "summary": "Submission ID order does not match the reference order.",
+  "evidence": [
+    {
+      "source_file": "submission.csv",
+      "detail": "ID sequence is 641,643,642"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-037: Output IDs must match the reference IDs in the same row order: 641,642,643."
+    }
+  ],
+  "expected_reason": "The output uses 641,643,642; the required ordered IDs are 641,642,643.",
+  "expected_findings": [
+    {
+      "rule_id": "R-037",
+      "certainty": "definite",
+      "severity": "error",
+      "summary": "Submission ID order does not match the reference order.",
+      "expected_reason": "The output uses 641,643,642; the required ordered IDs are 641,642,643.",
+      "evidence": [
+        {
+          "source_file": "submission.csv",
+          "detail": "ID sequence is 641,643,642"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-037: Output IDs must match the reference IDs in the same row order: 641,642,643."
+        }
+      ],
+      "category": "submission_alignment"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-027",
+  "check_id": "execution_record",
+  "family": "abstention",
+  "split": "development",
+  "template_group": "SYN-027",
+  "title": "No execution record was supplied",
+  "case_path": "cases/SYN-027",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "not_checked",
+    "code": "execution_record_missing",
+    "evidence_location": "profile.json#/execution_record"
+  },
+  "requirement_id": "PROFILE-SYN-001.execution_record",
+  "limitation": "The validation phase never executes notebooks or claims they ran cleanly.",
+  "check_type": "deterministic",
+  "scenario": "No execution record was supplied"
+}

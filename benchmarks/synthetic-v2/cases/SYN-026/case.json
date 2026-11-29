@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-026",
+  "check_id": "ambiguous_rules",
+  "family": "abstention",
+  "split": "development",
+  "template_group": "SYN-026",
+  "title": "Synthetic profile contains conflicting runtime clauses",
+  "case_path": "cases/SYN-026",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "needs_coach_review",
+    "code": "conflicting_profile_rules",
+    "evidence_location": "profile.json#/conflicts"
+  },
+  "requirement_id": "PROFILE-SYN-001.runtime",
+  "limitation": "The checker must not invent precedence between conflicting clauses.",
+  "check_type": "deterministic",
+  "scenario": "Synthetic profile contains conflicting runtime clauses"
+}

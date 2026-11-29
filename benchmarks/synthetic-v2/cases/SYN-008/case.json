@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-008",
+  "check_id": "output_missing",
+  "family": "submission_output",
+  "split": "development",
+  "template_group": "SYN-008",
+  "title": "Required submission output is absent",
+  "case_path": "cases/SYN-008",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "output_file_missing",
+    "evidence_location": "profile.json#/expected_output_filename"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.filename",
+  "limitation": "The checker can only assess files supplied to it.",
+  "check_type": "deterministic",
+  "scenario": "Required submission output is absent"
+}

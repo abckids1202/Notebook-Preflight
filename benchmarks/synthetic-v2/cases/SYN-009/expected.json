@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-009",
+  "status": "issue_found",
+  "code": "missing_columns",
+  "evidence_location": "outputs/submission.csv#header",
+  "requirement_id": "PROFILE-SYN-001.output.columns",
+  "limitation": "A header check cannot establish semantic correctness of values.",
+  "check_type": "deterministic"
+}

@@ -1,0 +1,23 @@
+{
+  "case_id": "SYN-011",
+  "check_id": "output_row_count",
+  "family": "submission_output",
+  "split": "holdout",
+  "template_group": "SYN-011",
+  "title": "Output row count differs from explicit expectation",
+  "case_path": "cases/SYN-011",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "row_count_mismatch",
+    "evidence_location": "outputs/submission.csv#rows"
+  },
+  "requirement_id": "PROFILE-SYN-001.output.row_count",
+  "limitation": "A count mismatch is exact only when the profile specifies the expected count.",
+  "check_type": "deterministic",
+  "scenario": "Output row count differs from explicit expectation"
+}

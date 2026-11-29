@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-010",
+  "status": "issue_found",
+  "code": "missing_columns",
+  "evidence_location": "outputs/submission.csv#header",
+  "requirement_id": "PROFILE-SYN-001.output.columns",
+  "limitation": "Do not infer aliases or rename columns automatically.",
+  "check_type": "deterministic"
+}

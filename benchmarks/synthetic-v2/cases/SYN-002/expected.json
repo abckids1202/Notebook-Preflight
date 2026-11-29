@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-002",
+  "status": "no_issue_found",
+  "code": "clean_control",
+  "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv",
+  "requirement_id": "PROFILE-SYN-001",
+  "limitation": "An alternate synthetic template remains too small to represent real notebooks.",
+  "check_type": "deterministic"
+}

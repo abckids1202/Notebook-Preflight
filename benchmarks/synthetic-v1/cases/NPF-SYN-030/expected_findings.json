@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "case_id": "NPF-SYN-030",
+  "expected_outcome": "heuristic",
+  "should_flag": true,
+  "category": "prediction_alignment_or_train_test_pattern",
+  "rule_id": "R-058",
+  "severity": "warning",
+  "certainty": "heuristic",
+  "summary": "Review needed: visible model fit uses held-out test labels.",
+  "evidence": [
+    {
+      "source_file": "notebook.ipynb",
+      "cell_index": 1,
+      "excerpt": "model.fit(test[[\"feature\"]], test[\"label\"])"
+    },
+    {
+      "source_file": "competition_rules.md",
+      "excerpt": "R-058: A visible test-label fit pattern is a heuristic review signal; do not claim proven leakage from static text alone."
+    }
+  ],
+  "expected_reason": "The source passes test features and test labels to fit, but static inspection alone cannot confirm data provenance or execution; this is not a proven leakage finding.",
+  "expected_findings": [
+    {
+      "rule_id": "R-058",
+      "certainty": "heuristic",
+      "severity": "warning",
+      "summary": "Review needed: visible model fit uses held-out test labels.",
+      "expected_reason": "The source passes test features and test labels to fit, but static inspection alone cannot confirm data provenance or execution; this is not a proven leakage finding.",
+      "evidence": [
+        {
+          "source_file": "notebook.ipynb",
+          "cell_index": 1,
+          "excerpt": "model.fit(test[[\"feature\"]], test[\"label\"])"
+        },
+        {
+          "source_file": "competition_rules.md",
+          "excerpt": "R-058: A visible test-label fit pattern is a heuristic review signal; do not claim proven leakage from static text alone."
+        }
+      ],
+      "category": "prediction_alignment"
+    }
+  ]
+}

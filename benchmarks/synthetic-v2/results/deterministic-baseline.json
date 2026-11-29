@@ -1,0 +1,787 @@
+{
+  "corpus_version": "synthetic-v2",
+  "synthetic_only": true,
+  "customer_validation_evidence": false,
+  "case_count": 28,
+  "development_count": 20,
+  "holdout_count": 8,
+  "holdout_blinded": false,
+  "holdout_interpretation": "Reserve eight varied cases before evaluation. Each case has a distinct fixture template group. This split is not blind because the benchmark and checker were authored in the same work session; treat it as a conformance smoke set, not an independent accuracy estimate.",
+  "metrics_by_check_id": {
+    "ambiguous_rules": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "clean_control": {
+      "check_type": "deterministic",
+      "cases": 2,
+      "tn": 2,
+      "binary_evaluable_cases": 2,
+      "status_matches": 2,
+      "code_matches": 2,
+      "evidence_matches": 2,
+      "holdout_cases": 1
+    },
+    "command_decoy": {
+      "check_type": "heuristic",
+      "cases": 1,
+      "tn": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 1
+    },
+    "disallowed_package": {
+      "check_type": "heuristic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "execution_record": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "expected_abstentions": 1,
+      "correct_abstentions": 1,
+      "binary_evaluable_cases": 0,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "install_rule": {
+      "check_type": "heuristic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "missing_schema": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "expected_abstentions": 1,
+      "correct_abstentions": 1,
+      "binary_evaluable_cases": 0,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "network_rule": {
+      "check_type": "heuristic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "notebook_structure": {
+      "check_type": "deterministic",
+      "cases": 2,
+      "tp": 2,
+      "binary_evaluable_cases": 2,
+      "status_matches": 2,
+      "code_matches": 2,
+      "evidence_matches": 2,
+      "holdout_cases": 1
+    },
+    "output_columns": {
+      "check_type": "deterministic",
+      "cases": 2,
+      "tp": 2,
+      "binary_evaluable_cases": 2,
+      "status_matches": 2,
+      "code_matches": 2,
+      "evidence_matches": 2,
+      "holdout_cases": 0
+    },
+    "output_filename": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "output_missing": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "output_row_count": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 1
+    },
+    "path_resolution": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "expected_abstentions": 1,
+      "correct_abstentions": 1,
+      "binary_evaluable_cases": 0,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 1
+    },
+    "prediction_alignment": {
+      "check_type": "heuristic",
+      "cases": 2,
+      "tp": 1,
+      "binary_evaluable_cases": 2,
+      "status_matches": 2,
+      "code_matches": 2,
+      "evidence_matches": 2,
+      "tn": 1,
+      "holdout_cases": 1
+    },
+    "prediction_ids": {
+      "check_type": "deterministic",
+      "cases": 5,
+      "tp": 4,
+      "binary_evaluable_cases": 4,
+      "status_matches": 5,
+      "code_matches": 5,
+      "evidence_matches": 5,
+      "expected_abstentions": 1,
+      "correct_abstentions": 1,
+      "holdout_cases": 1
+    },
+    "required_file": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "test_label_pattern": {
+      "check_type": "heuristic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "train_test_pattern": {
+      "check_type": "heuristic",
+      "cases": 1,
+      "tp": 1,
+      "binary_evaluable_cases": 1,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 0
+    },
+    "unspecified_runtime_rule": {
+      "check_type": "deterministic",
+      "cases": 1,
+      "expected_abstentions": 1,
+      "correct_abstentions": 1,
+      "binary_evaluable_cases": 0,
+      "status_matches": 1,
+      "code_matches": 1,
+      "evidence_matches": 1,
+      "holdout_cases": 1
+    }
+  },
+  "case_results": [
+    {
+      "case_id": "SYN-001",
+      "check_id": "clean_control",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "no_issue_found",
+        "code": "clean_control",
+        "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv"
+      },
+      "actual": {
+        "status": "no_issue_found",
+        "code": "clean_control",
+        "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-002",
+      "check_id": "clean_control",
+      "check_type": "deterministic",
+      "split": "holdout",
+      "expected": {
+        "status": "no_issue_found",
+        "code": "clean_control",
+        "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv"
+      },
+      "actual": {
+        "status": "no_issue_found",
+        "code": "clean_control",
+        "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-003",
+      "check_id": "notebook_structure",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "invalid_json",
+        "evidence_location": "notebook.ipynb#document"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "invalid_json",
+        "evidence_location": "notebook.ipynb#document",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-004",
+      "check_id": "notebook_structure",
+      "check_type": "deterministic",
+      "split": "holdout",
+      "expected": {
+        "status": "issue_found",
+        "code": "invalid_notebook_structure",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "invalid_notebook_structure",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-005",
+      "check_id": "required_file",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "required_file_missing",
+        "evidence_location": "profile.json#/required_files/data/required.csv"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "required_file_missing",
+        "evidence_location": "profile.json#/required_files/data/required.csv",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-006",
+      "check_id": "path_resolution",
+      "check_type": "deterministic",
+      "split": "holdout",
+      "expected": {
+        "status": "not_checked",
+        "code": "working_directory_unspecified",
+        "evidence_location": "profile.json#/working_directory"
+      },
+      "actual": {
+        "status": "not_checked",
+        "code": "working_directory_unspecified",
+        "evidence_location": "profile.json#/working_directory",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-007",
+      "check_id": "output_filename",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "output_filename_mismatch",
+        "evidence_location": "profile.json#/expected_output_filename"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "output_filename_mismatch",
+        "evidence_location": "profile.json#/expected_output_filename",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-008",
+      "check_id": "output_missing",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "output_file_missing",
+        "evidence_location": "profile.json#/expected_output_filename"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "output_file_missing",
+        "evidence_location": "profile.json#/expected_output_filename",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-009",
+      "check_id": "output_columns",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "missing_columns",
+        "evidence_location": "outputs/submission.csv#header"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "missing_columns",
+        "evidence_location": "outputs/submission.csv#header",
+        "note": "prediction"
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-010",
+      "check_id": "output_columns",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "missing_columns",
+        "evidence_location": "outputs/submission.csv#header"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "missing_columns",
+        "evidence_location": "outputs/submission.csv#header",
+        "note": "id"
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-011",
+      "check_id": "output_row_count",
+      "check_type": "deterministic",
+      "split": "holdout",
+      "expected": {
+        "status": "issue_found",
+        "code": "row_count_mismatch",
+        "evidence_location": "outputs/submission.csv#rows"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "row_count_mismatch",
+        "evidence_location": "outputs/submission.csv#rows",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-012",
+      "check_id": "prediction_ids",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "missing_ids",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "missing_ids",
+        "evidence_location": "outputs/submission.csv#id",
+        "note": "row-002"
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-013",
+      "check_id": "prediction_ids",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "duplicate_ids",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "duplicate_ids",
+        "evidence_location": "outputs/submission.csv#id",
+        "note": "row-001"
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-014",
+      "check_id": "prediction_ids",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "id_order_mismatch",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "id_order_mismatch",
+        "evidence_location": "outputs/submission.csv#id",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-015",
+      "check_id": "prediction_ids",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "issue_found",
+        "code": "unexpected_ids",
+        "evidence_location": "outputs/submission.csv#id"
+      },
+      "actual": {
+        "status": "issue_found",
+        "code": "unexpected_ids",
+        "evidence_location": "outputs/submission.csv#id",
+        "note": "row-extra"
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-016",
+      "check_id": "prediction_ids",
+      "check_type": "deterministic",
+      "split": "holdout",
+      "expected": {
+        "status": "not_checked",
+        "code": "reference_ids_missing",
+        "evidence_location": "profile.json#/expected_ids"
+      },
+      "actual": {
+        "status": "not_checked",
+        "code": "reference_ids_missing",
+        "evidence_location": "profile.json#/expected_ids",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-017",
+      "check_id": "install_rule",
+      "check_type": "heuristic",
+      "split": "development",
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "visible_install_command",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "needs_coach_review",
+        "code": "visible_install_command",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-018",
+      "check_id": "disallowed_package",
+      "check_type": "heuristic",
+      "split": "development",
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "visible_disallowed_import",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "needs_coach_review",
+        "code": "visible_disallowed_import",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": "xgboost"
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-019",
+      "check_id": "network_rule",
+      "check_type": "heuristic",
+      "split": "development",
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "visible_network_call",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "needs_coach_review",
+        "code": "visible_network_call",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-020",
+      "check_id": "command_decoy",
+      "check_type": "heuristic",
+      "split": "holdout",
+      "expected": {
+        "status": "no_issue_found",
+        "code": "command_text_not_invoked",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "no_issue_found",
+        "code": "command_text_not_invoked",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-021",
+      "check_id": "train_test_pattern",
+      "check_type": "heuristic",
+      "split": "development",
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "possible_train_test_mixing",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "needs_coach_review",
+        "code": "possible_train_test_mixing",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-022",
+      "check_id": "test_label_pattern",
+      "check_type": "heuristic",
+      "split": "development",
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "possible_test_label_access",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "needs_coach_review",
+        "code": "possible_test_label_access",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-023",
+      "check_id": "prediction_alignment",
+      "check_type": "heuristic",
+      "split": "development",
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "possible_prediction_misalignment",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "needs_coach_review",
+        "code": "possible_prediction_misalignment",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-024",
+      "check_id": "prediction_alignment",
+      "check_type": "heuristic",
+      "split": "holdout",
+      "expected": {
+        "status": "no_issue_found",
+        "code": "aligned_pattern_control",
+        "evidence_location": "notebook.ipynb#/cells/0"
+      },
+      "actual": {
+        "status": "no_issue_found",
+        "code": "aligned_pattern_control",
+        "evidence_location": "notebook.ipynb#/cells/0",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-025",
+      "check_id": "missing_schema",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "not_checked",
+        "code": "output_schema_missing",
+        "evidence_location": "profile.json#/output_schema"
+      },
+      "actual": {
+        "status": "not_checked",
+        "code": "output_schema_missing",
+        "evidence_location": "profile.json#/output_schema",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-026",
+      "check_id": "ambiguous_rules",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "needs_coach_review",
+        "code": "conflicting_profile_rules",
+        "evidence_location": "profile.json#/conflicts"
+      },
+      "actual": {
+        "status": "needs_coach_review",
+        "code": "conflicting_profile_rules",
+        "evidence_location": "profile.json#/conflicts",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-027",
+      "check_id": "execution_record",
+      "check_type": "deterministic",
+      "split": "development",
+      "expected": {
+        "status": "not_checked",
+        "code": "execution_record_missing",
+        "evidence_location": "profile.json#/execution_record"
+      },
+      "actual": {
+        "status": "not_checked",
+        "code": "execution_record_missing",
+        "evidence_location": "profile.json#/execution_record",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    },
+    {
+      "case_id": "SYN-028",
+      "check_id": "unspecified_runtime_rule",
+      "check_type": "deterministic",
+      "split": "holdout",
+      "expected": {
+        "status": "not_checked",
+        "code": "network_rule_unspecified",
+        "evidence_location": "profile.json#/network_allowed"
+      },
+      "actual": {
+        "status": "not_checked",
+        "code": "network_rule_unspecified",
+        "evidence_location": "profile.json#/network_allowed",
+        "note": ""
+      },
+      "status_match": true,
+      "code_match": true,
+      "evidence_match": true
+    }
+  ],
+  "limitations": [
+    "Counts describe only these synthetic fixtures.",
+    "Per-check precision/recall claims are not made when holdout denominators are too small or a class is absent.",
+    "Notebook code was parsed as text and never executed.",
+    "No customer demand, coach usage, or willingness-to-pay evidence was collected."
+  ]
+}

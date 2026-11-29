@@ -1,0 +1,9 @@
+{
+  "case_id": "SYN-005",
+  "status": "issue_found",
+  "code": "required_file_missing",
+  "evidence_location": "profile.json#/required_files/data/required.csv",
+  "requirement_id": "PROFILE-SYN-001.files.required_files",
+  "limitation": "A visible path reference does not prove the code reaches or uses that line.",
+  "check_type": "deterministic"
+}

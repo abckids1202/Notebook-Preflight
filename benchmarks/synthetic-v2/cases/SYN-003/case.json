@@ -1,0 +1,22 @@
+{
+  "case_id": "SYN-003",
+  "check_id": "notebook_structure",
+  "family": "notebook_structure",
+  "split": "development",
+  "template_group": "SYN-003",
+  "title": "Malformed notebook JSON",
+  "case_path": "cases/SYN-003",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json"
+  ],
+  "expected": {
+    "status": "issue_found",
+    "code": "invalid_json",
+    "evidence_location": "notebook.ipynb#document"
+  },
+  "requirement_id": "none",
+  "limitation": "Reports JSON syntax only; no notebook code is executed.",
+  "check_type": "deterministic",
+  "scenario": "Malformed notebook JSON"
+}

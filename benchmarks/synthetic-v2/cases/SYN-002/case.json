@@ -1,0 +1,24 @@
+{
+  "case_id": "SYN-002",
+  "check_id": "clean_control",
+  "family": "clean_control",
+  "split": "holdout",
+  "template_group": "SYN-002",
+  "title": "Clean control with an alternate fixture structure",
+  "case_path": "cases/SYN-002",
+  "inputs": [
+    "notebook.ipynb",
+    "profile.json",
+    "data/observations.csv",
+    "outputs/submission.csv"
+  ],
+  "expected": {
+    "status": "no_issue_found",
+    "code": "clean_control",
+    "evidence_location": "notebook.ipynb#/cells/0;outputs/submission.csv"
+  },
+  "requirement_id": "PROFILE-SYN-001",
+  "limitation": "An alternate synthetic template remains too small to represent real notebooks.",
+  "check_type": "deterministic",
+  "scenario": "Clean control with an alternate fixture structure"
+}
