@@ -14,9 +14,54 @@ from typing import Any
 
 MAX_NOTEBOOK_BYTES = 2 * 1024 * 1024
 MAX_CSV_BYTES = 2 * 1024 * 1024
+MAX_CSV_RECORDS = 10_000
 MAX_CELLS = 500
 MAX_CELL_CHARS = 100_000
 MAX_EVIDENCE_CHARS = 240
+
+
+class CSVInputError(ValueError):
+    """A rejected CSV input with an HTTP status suitable for the local API."""
+
+    status_code = 400
+
+
+class CSVRecordLimitError(CSVInputError):
+    status_code = 413
+
+
+def _csv_error_result(profile: SyntheticProfile, error: CSVInputError) -> dict[str, Any]:
+    return {
+        "error": str(error),
+        "error_status_code": error.status_code,
+        "profile_id": profile.profile_id,
+        "profile_version": profile.version,
+        "findings": [],
+        "notebook_executed": False,
+    }
+
+
+def _parse_csv_summary(submission_text: str) -> tuple[list[str] | None, int, list[str] | None]:
+    """Parse at most MAX_CSV_RECORDS records and retain only the header and IDs."""
+    reader = csv.reader(io.StringIO(submission_text, newline=""))
+    try:
+        header = next(reader, None)
+        if header and header[0]:
+            header[0] = header[0].removeprefix("\ufeff")
+        id_index = header.index("id") if header and "id" in header else None
+        actual_ids: list[str] | None = [] if id_index is not None else None
+        record_count = 0
+        for row in reader:
+            record_count += 1
+            if record_count > MAX_CSV_RECORDS:
+                raise CSVRecordLimitError(
+                    f"The submission CSV exceeds the {MAX_CSV_RECORDS:,}-data-record limit."
+                )
+            if actual_ids is not None and id_index is not None:
+                actual_ids.append(row[id_index] if id_index < len(row) else "")
+        return header, record_count, actual_ids
+    except csv.Error as error:
+        raise CSVInputError("The submission CSV could not be parsed.") from error
 
 
 @dataclass(frozen=True)
@@ -467,6 +512,11 @@ def run_checks(
     elif not (submission_name or "").lower().endswith(".csv"):
         return {"error": "The selected submission must be a .csv file.", "profile_id": profile.profile_id, "profile_version": profile.version, "findings": [], "notebook_executed": False}
     else:
+        try:
+            headers, data_row_count, actual_ids = _parse_csv_summary(submission_text)
+        except CSVInputError as error:
+            return _csv_error_result(profile, error)
+
         filename_matches = (submission_name or "") == profile.expected_output_filename
         findings.append(_check_status(
             check_id="submission-filename", name="Submission filename",
@@ -484,13 +534,6 @@ def run_checks(
             requirement_id="R-SYN-SUBMISSION", next_step="Review the schema and ID checks below.",
             limitation="File selection does not prove the platform will accept the submission.",
         ))
-        try:
-            reader = csv.reader(io.StringIO(submission_text, newline=""))
-            rows = list(reader)
-        except csv.Error:
-            rows = []
-        if rows and rows[0]:
-            rows[0][0] = rows[0][0].removeprefix("\ufeff")
         if not profile.schema_defined:
             findings.append(_check_status(
                 check_id="submission-columns", name="Submission columns", status="not_checked",
@@ -498,18 +541,14 @@ def run_checks(
                 requirement_id="R-SYN-COLUMNS", next_step="Add a reviewed schema before checking columns.",
                 limitation="Missing expected values cannot produce a pass.",
             ))
-            table_rows = rows[1:] if rows else []
-        elif not rows or not rows[0]:
+        elif not headers:
             findings.append(_check_status(
                 check_id="submission-columns", name="Submission columns", status="issue_found",
                 severity="high", location=f"{submission_name or 'submission.csv'}#header", evidence="CSV header is missing or empty.",
                 requirement_id="R-SYN-COLUMNS", next_step="Add the exact columns required by the synthetic profile.",
                 limitation="This checks the header only; it does not validate prediction meaning.",
             ))
-            table_rows: list[list[str]] = []
         else:
-            headers = rows[0]
-            table_rows = rows[1:]
             columns_match = headers == list(profile.required_columns)
             findings.append(_check_status(
                 check_id="submission-columns", name="Submission columns",
@@ -523,12 +562,9 @@ def run_checks(
         if profile.expected_row_count is None:
             row_status = "not_checked"
             row_evidence = "The profile does not specify an expected row count."
-        elif not rows:
-            row_status = "not_checked"
-            row_evidence = "CSV rows could not be read."
         else:
-            row_status = "no_issue_found" if len(table_rows) == profile.expected_row_count else "issue_found"
-            row_evidence = f"Found {len(table_rows)} data rows; expected {profile.expected_row_count}."
+            row_status = "no_issue_found" if data_row_count == profile.expected_row_count else "issue_found"
+            row_evidence = f"Found {data_row_count} data rows; expected {profile.expected_row_count}."
         findings.append(_check_status(
             check_id="submission-row-count", name="Submission row count", status=row_status,
             severity="info" if row_status != "issue_found" else "high", location=f"{submission_name or 'submission.csv'}#rows",
@@ -541,13 +577,11 @@ def run_checks(
             id_status = "not_checked"
             id_evidence = "The profile does not include a reference ID list."
             id_next = "Supply an eligible reference list to check prediction alignment."
-        elif not rows or not rows[0] or "id" not in rows[0]:
+        elif not headers or "id" not in headers or actual_ids is None:
             id_status = "not_checked"
             id_evidence = "The CSV does not provide the required id column."
             id_next = "Resolve the column mismatch before ID alignment can be checked."
         else:
-            id_index = rows[0].index("id")
-            actual_ids = [row[id_index] if id_index < len(row) else "" for row in table_rows]
             duplicates = sorted(item for item, count in Counter(actual_ids).items() if count > 1)
             missing = [item for item in profile.reference_ids if item not in actual_ids]
             unexpected = [item for item in actual_ids if item not in profile.reference_ids]

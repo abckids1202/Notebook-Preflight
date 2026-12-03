@@ -11,6 +11,7 @@ Notebook Preflight is a local-first MVP for reviewing a notebook and supplied ou
 - A separate **Local synthetic files** mode accepts one `.ipynb` and an optional `.csv` after an explicit synthetic-only confirmation. This acknowledgement cannot inspect or guarantee file contents; do not use real student, personal, licensed, or active competition material.
 - Parse basic notebook v4 structure without executing cells.
 - Check expected file inventory, output filename, exact CSV columns, row count, and IDs where the profile supplies those values.
+- Limit CSV review to 10,000 data records (header excluded; blank records included). Reject malformed or over-limit CSVs explicitly without returning partial findings.
 - Show static review signals for visible install/network commands, imports outside the synthetic package list, local paths, credential-like patterns, and possible data/alignment concerns. Signals require coach review.
 - Record accepted, dismissed, or unresolved decisions and a short note in the current browser session.
 - Export a print-friendly HTML report or JSON report.
@@ -28,7 +29,7 @@ Open PowerShell in this project directory. Python 3.11+ and Node.js 20+ are expe
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 Set-Location frontend
-npm install
+npm ci
 ```
 
 Start the API in one PowerShell window from the project root:
@@ -54,7 +55,7 @@ AI explanations are disabled unless all three server-side environment variables 
 - `NOTEBOOK_PREFLIGHT_AI_MODEL` — provider model identifier.
 - `NOTEBOOK_PREFLIGHT_AI_API_KEY` — secret kept in the API process environment. Never put it in frontend code or commit it.
 
-When a provider is configured, the UI presents an unchecked per-review opt-in. A request is made only after that opt-in and only when there are existing heuristic findings. The provider receives up to five finding labels, limitations, allowed citation IDs, and short redacted source excerpts. It does not receive notebook outputs, the selected CSV, CSV rows, or the whole notebook. Static checks remain authoritative for exact values; AI cannot change check statuses or issue compliance, safety, execution-success, or no-leakage verdicts. Provider configuration enables an external transfer, so keep AI off unless that transfer is intended. Do not use real student or competition files for this synthetic MVP.
+When a provider is configured, the UI presents an unchecked per-review opt-in. A request is made only after that opt-in and only when there are existing heuristic findings. The provider receives up to five finding labels, limitations, allowed citation IDs, and short pattern-redacted source excerpts. It does not receive notebook outputs, the selected CSV, CSV rows, or the whole notebook. AI does not change check statuses. The backend applies a best-effort phrase filter to explanations; it cannot guarantee every provider response avoids a definitive-sounding claim. Treat AI text as untrusted and non-authoritative. Provider configuration enables an external transfer, so keep AI off unless that transfer is intended. Do not use real student or competition files for this synthetic MVP.
 
 To verify a configured real provider, run the explicit synthetic-only smoke check from the project root:
 
@@ -67,10 +68,10 @@ This sends only eligible, redacted heuristic excerpts from bundled case `SYN-019
 ## Privacy and security boundaries
 
 - Bind the API to `127.0.0.1`; do not expose it on a LAN or public interface.
-- Files are held in request/session memory. The app has no database, accounts, analytics, or server-side file store. A report is saved only if the user explicitly downloads it.
+- Files are held in request/session memory. The app has no database, accounts, analytics, or server-side file store. Reports may contain filenames, finding evidence and IDs, coach notes, and optional AI explanations. HTML escaping protects markup; it does not remove sensitive text. Reports are saved only when requested, and their location and retention are controlled by the browser and operating system; the app has no report-deletion control.
 - Notebook cells, shell commands, and embedded HTML/JavaScript are never executed or rendered as active content. Source is handled as text.
-- Files are bounded to 2 MB each, notebooks to 500 cells, and review requests to 8 MB.
-- Suspected credentials are redacted in findings. Pattern matching can miss secrets; do not use sensitive files.
+- Files are bounded to 2 MB each, notebooks to 500 cells, review requests to 8 MB, and CSV submissions to 10,000 data records. The CSV header does not count; blank records do. A larger CSV is rejected with HTTP 413 before findings are returned.
+- Selected credential patterns are redacted in finding evidence. This is incomplete and does not generally redact filenames, IDs, coach notes, or AI text; do not use sensitive files.
 - No external service receives file content by default. AI is the explicit, optional exception described above.
 
 The app is a review aid with a synthetic-only profile. “No issue found by this check” applies only to the supplied evidence. It does not prove a notebook is safe, compliant with competition rules, leak-free, or guaranteed to run. There is no customer validation or production deployment. Competition rules and sharing rights differ; use the synthetic cases and do not submit active competition material.
@@ -90,7 +91,7 @@ npm test
 npm run build
 ```
 
-Tests cover exact checks, missing evidence, synthetic fixture expectations, local API boundaries, no-execution behavior, AI opt-in and smoke-check guard, report escaping, and the UI flow. A local browser walkthrough exercised fixture load, review, findings, coach dispositions, and export controls; the UI test asserts the generated JSON/HTML and coach decision. The in-app browser did not confirm saved downloads; automated UI tests use jsdom. See [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) for limitations and later security review items.
+Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavior, explicit CSV parser errors, missing evidence, synthetic fixture expectations, local API boundaries, no-execution behavior, AI opt-in and smoke-check guard, report escaping, and the UI error path. A manual desktop Chrome walkthrough on 2 December used synthetic case `SYN-019`, ran the review, inspected the visible network signal (`needs_coach_review`) and execution evidence (`not_checked`), set the network finding to `dismissed` with a note, and exported fresh `notebook-preflight-report (1).json` and `notebook-preflight-report (1).html` files. The downloaded files were inspected for the selected disposition, note, evidence, and no-execution limitations; the older 30 November reports remain unchanged. Vitest checks that both report payloads preserve the selected decision, note, evidence, and no-execution language. Automated UI tests use jsdom, so these checks are not an automated browser E2E, accessibility audit, or cross-browser suite. See [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) for the current check catalog and limitations.
 
 ## Project documents
 

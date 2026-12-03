@@ -1,8 +1,10 @@
 # Product Requirements Document — Notebook Preflight
 
 **Status:** Product hypothesis; synthetic local MVP implemented. Requirements below separate current implementation from incomplete target requirements. See [`PROJECT_ASSESSMENT.md`](PROJECT_ASSESSMENT.md) for the current as-built review.
-**Date:** 29 November 2026  
-**Owner:** Solo student founder  
+**Date:** 2 December 2026
+
+**Owner:** Solo student founder
+
 **Decision rule:** This PRD records product intent and limitations. It does not establish customer demand or authorize real-user data handling.
 
 ## 1. Summary
@@ -13,7 +15,7 @@ The first software version should process files locally and perform static check
 
 ### Current demo boundary
 
-The shipped demo defaults to a built-in synthetic-fixture mode. A separate local-file mode requires the user to confirm that every selected file is synthetic and contains no personal or restricted data. That confirmation is a user instruction, not a technical inspection or guarantee. The profile is fictional; fixture cases can load synthetic profile variations. Notebook cells are never executed. AI remains disabled unless server-side configuration exists and the user opts in separately for that review. No real provider has been verified unless the synthetic provider integration check reports `PASS`.
+The shipped demo defaults to a built-in synthetic-fixture mode. A separate local-file mode requires the user to confirm that every selected file is synthetic and contains no personal or restricted data. That confirmation is a user instruction, not a technical inspection or guarantee. The profile is fictional; fixture cases can load synthetic profile variations. Notebook cells are never executed. AI remains disabled unless server-side configuration exists and the user opts in separately for that review. AI does not change deterministic check statuses; the phrase filter is best-effort and cannot guarantee every provider explanation avoids a definitive-sounding claim. No real provider has been verified unless the synthetic provider integration check reports `PASS`.
 
 ## 2. Problem hypothesis
 
@@ -95,12 +97,12 @@ An Indonesian AI/ML instructor or coach is a proposed user segment, not a valida
 - A separate local-file mode reads one `.ipynb` and an optional `.csv`, each up to 2 MB, after a synthetic-only confirmation. The confirmation cannot verify file contents.
 - One fictional default profile plus synthetic per-fixture profile variations.
 - Basic notebook JSON/structure validation without executing notebook cells.
-- Exact checks for supported output filename, CSV headers, row counts, and supplied prediction IDs/order; missing values or rules not encoded in the profile are not assumed to pass.
+- Exact checks for supported output filename, CSV headers, row counts, and supplied prediction IDs/order; CSV processing accepts at most 10,000 data records, excluding the header and including blank records, and rejects larger input with HTTP 413 and no findings. Missing values or rules not encoded in the profile are not assumed to pass.
 - Selected static install/network/import/path/credential-like and train/test/alignment signals, all presented as warnings or coach-review signals.
 - Accepted, dismissed, and unresolved coach states with optional notes in the current browser session.
-- Downloadable HTML/JSON report with evidence and limitations.
+- Downloadable HTML/JSON report with evidence and limitations. Reports can include filenames, finding evidence and IDs, coach notes, and optional AI explanations; escaping does not remove sensitive text, and the browser/OS controls download location and retention.
 - Loopback API and transient app/request memory; no accounts, database, telemetry, cloud storage, or notebook execution.
-- Optional external AI explanation only when server-side configuration is complete and the user explicitly opts in for the individual review. The AI can explain eligible heuristic signals but cannot change check status or issue a definitive verdict.
+- Optional external AI explanation only when server-side configuration is complete and the user explicitly opts in for the individual review. AI output cannot change check status and is intended only to explain eligible heuristic signals; citation checks and the phrase filter are limited safeguards. Phrase filtering is best-effort, so explanations remain untrusted and may still sound definitive.
 
 ### Not implemented in the current MVP
 
@@ -128,8 +130,8 @@ An Indonesian AI/ML instructor or coach is a proposed user segment, not a valida
 | FR-04 | Run static signals | Signals are labeled heuristic, show relevant evidence, and can be dispositioned. | **Implemented, limited:** selected static patterns; not a complete analyzer. |
 | FR-05 | Validate supplied output | Exact checks run only when expected values are provided; missing evidence yields “not checked.” | **Implemented for supported checks:** filename, headers, row count, supplied IDs/order; not missing-value or arbitrary rule validation. |
 | FR-06 | Review findings | Coach can accept, dismiss, or mark a finding unresolved and optionally add a note. | **Implemented:** transient in-session state and user-requested export only. |
-| FR-07 | Export report | Report includes findings, decisions, evidence/limitations and makes no definitive compliance/leakage claim. | **Partial:** HTML/JSON download exists; no preview or calibrated confidence. |
-| FR-08 | Protect files | Default deterministic mode makes no external content request or persistent copy; optional AI sends only a consented excerpt payload. | **Partial:** local/default and no app database; local-file mode relies on user confirmation; AI transfers up to five redacted heuristic excerpts after explicit opt-in. |
+| FR-07 | Export report | Report includes findings, decisions, evidence/limitations and makes no definitive compliance/leakage claim. | **Partial:** HTML/JSON download exists; no preview or calibrated confidence. Reports may contain source/user-derived text and are managed as browser/OS downloads. |
+| FR-08 | Protect files | Default deterministic mode makes no external content request or persistent copy; optional AI sends only a consented excerpt payload. | **Partial:** local/default and no app database; local-file mode relies on user confirmation; AI transfers up to five pattern-redacted heuristic excerpts after explicit opt-in. Redaction and response phrase filtering are best-effort, not guarantees. |
 | FR-09 | Handle unknown rules | Ambiguous or stale profile details are marked for review, never treated as authoritative. | **Partial:** represented synthetic unknowns can abstain; no official profile freshness checks. |
 
 ## 9. Target report requirements (partially implemented)

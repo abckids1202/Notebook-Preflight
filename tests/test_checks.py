@@ -5,7 +5,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from backend.checks import PROFILE, SyntheticProfile, parse_notebook, run_checks
+from backend.checks import MAX_CSV_RECORDS, PROFILE, SyntheticProfile, parse_notebook, run_checks
 
 
 def notebook(source: str = "print('synthetic')") -> str:
@@ -76,6 +76,36 @@ def test_submission_columns_filename_rows_and_alignment_are_exact() -> None:
 
     bom_csv = review(text="\ufeffid,prediction\nrow-001,0\nrow-002,1\nrow-003,0\n")
     assert finding(bom_csv, "submission-columns")["status"] == "no_issue_found"
+
+
+def test_csv_record_limit_accepts_exact_boundary_and_counts_blank_records() -> None:
+    exact_limit = review(text="id,prediction\n" + "\n" * MAX_CSV_RECORDS)
+    assert exact_limit["error"] is None
+    assert finding(exact_limit, "submission-row-count")["evidence"] == (
+        f"Found {MAX_CSV_RECORDS} data rows; expected 3."
+    )
+
+    over_limit = review(text="id,prediction\n" + "\n" * (MAX_CSV_RECORDS + 1))
+    assert over_limit["error"] == (
+        f"The submission CSV exceeds the {MAX_CSV_RECORDS:,}-data-record limit."
+    )
+    assert over_limit["error_status_code"] == 413
+    assert over_limit["findings"] == []
+
+
+def test_csv_record_limit_rejects_first_record_over_limit_without_partial_findings() -> None:
+    csv_text = "id,prediction\n" + "synthetic-row,0\n" * (MAX_CSV_RECORDS + 1)
+    result = review(text=csv_text)
+    assert result["error_status_code"] == 413
+    assert result["findings"] == []
+
+
+def test_csv_parser_error_is_explicit_and_has_no_partial_findings() -> None:
+    too_wide_field = "x" * 131_073
+    result = review(text=f"id,prediction\n{too_wide_field},0\n")
+    assert result["error"] == "The submission CSV could not be parsed."
+    assert result["error_status_code"] == 400
+    assert result["findings"] == []
 
 
 def test_reordered_ids_and_missing_reference_data() -> None:

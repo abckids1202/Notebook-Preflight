@@ -304,6 +304,9 @@ def create_app(ai_provider: AIProvider | None = None) -> FastAPI:
             available_files=payload.available_files,
             profile=selected_profile,
         )
+        error_status_code = result.get("error_status_code")
+        if error_status_code:
+            return JSONResponse({"detail": result["error"]}, status_code=error_status_code)
         ai_status = "not_requested"
         provider = app.state.ai_provider
         if payload.ai_opt_in:

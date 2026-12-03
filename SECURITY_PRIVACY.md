@@ -2,7 +2,7 @@
 
 **Research checked:** 27 November 2026. This is product guidance, not legal advice. A qualified Indonesian privacy/legal professional should review any public service or real student-data processing.
 
-**Current MVP note (29 November 2026):** interviews and outreach are skipped by founder preference; demand is unvalidated. The local MVP is implemented for synthetic technical testing only. Its deterministic mode sends no file content to an external service. A separately configured AI explanation mode is disabled by default and requires a per-review opt-in; it can send short pattern-redacted excerpts from detected heuristic findings to the configured external provider. It does not send notebook outputs or CSV rows. Redaction is incomplete by nature, so do not use sensitive or real competition content with this MVP.
+**Current MVP note (2 December 2026):** interviews and outreach are skipped by founder preference; demand is unvalidated. The local MVP is implemented for synthetic technical testing only. Its deterministic mode sends no file content to an external service. A separately configured AI explanation mode is disabled by default and requires a per-review opt-in; it can send short pattern-redacted excerpts from detected heuristic findings to the configured external provider. It does not send notebook outputs or CSV rows. Redaction and response phrase filtering are best-effort, not guarantees. Reports may contain filenames, finding evidence and IDs, coach notes, and optional AI explanations; downloads are managed by the browser and operating system. Do not use sensitive or real competition content with this MVP.
 
 The UI's default fixture-demo mode only loads bundled synthetic cases and does not render local-file controls. A separate local-file mode keeps its picker disabled until the user acknowledges that selected files are synthetic. This is not content verification; the application cannot prove a local file is synthetic. The optional real-provider check is restricted to bundled `SYN-019` and requires an explicit command-line flag.
 
@@ -15,11 +15,12 @@ MVP behavior and defaults:
 - Process files on the user’s device.
 - Do not store accounts, student profiles, notebook content, or outputs in a database.
 - Do not send source to analytics or logs. Do not make external requests in deterministic mode.
-- If all AI provider environment variables are configured, show a separate unchecked consent control. Only after opt-in, send up to five redacted heuristic excerpts with citations and limitations; never send notebook outputs or CSV content.
+- If all AI provider environment variables are configured, show a separate unchecked consent control. Only after opt-in, send up to five pattern-redacted heuristic excerpts with citations and limitations; redaction is incomplete. Never send notebook outputs or CSV content.
 - The UI never asks users to paste credentials. A configured AI key is held only in the API process environment; do not place it in frontend code, a notebook, or a committed file.
 - Do not request private datasets or student personal data.
 - Warn users to remove outputs, identifiers, and secrets before permitted review.
-- Keep file contents in request/browser memory without a database or server file store. User-requested report downloads are saved by the browser.
+- Keep file contents in request/browser memory without a database or server file store. User-requested reports are created in the browser and may include filenames, source-derived finding evidence/IDs, coach-entered notes, and optional AI explanations. HTML escaping prevents active markup but does not redact sensitive text. The browser/OS controls the download location and retention; there is no in-app report deletion control.
+- CSV submissions are limited to 2 MB and 10,000 data records; the header is excluded and blank records count. The API rejects the first record beyond the limit with HTTP 413 and no findings.
 
 ## 2. Threat model
 
@@ -32,7 +33,7 @@ MVP behavior and defaults:
 | Student personal data | Names or identifiers copied into cells/outputs | Minimize collection, remove outputs, avoid identifiers, use parent/guardian consent where processing applies |
 | Competition data/code | Rules prohibit external sharing or reuse | Check exact event rules; default to synthetic/completed/authorized material; refuse uncertain active-event input |
 | Local API | Malicious website makes requests to loopback service | Loopback binding, strict origin/host checks, request protections, no exposed filesystem endpoint |
-| Report | Findings misread as proof of compliance or no leakage | Evidence per check, clear status and limitation, no overall “safe” score |
+| Report | Sensitive text is shared or findings are misread as proof of compliance/no leakage | Evidence per check, clear status and limitation, no overall “safe” score; document exported fields and browser/OS-controlled downloads |
 
 ## 3. Indonesian legal and regulatory sources
 
@@ -98,10 +99,11 @@ Because the founder is 16, involve a parent/guardian in paid pilots, contracts, 
 
 - [x] Deterministic mode makes no external content request; optional AI has explicit opt-in and is off by default.
 - [x] No user content is intentionally written to logs, analytics, or a database.
-- [x] File size, cell count, and request body size are bounded.
+- [x] File size, cell count, CSV record count, and request body size are bounded.
 - [x] Malformed notebook input returns a finding instead of a pass.
 - [x] Notebook HTML/JavaScript is not rendered as active content and notebook cells are not executed.
-- [x] Suspected secret values are redacted in findings; pattern matching can miss secrets.
+- [x] Selected suspected-secret patterns are redacted in finding evidence; pattern matching can miss secrets and does not redact every report field.
+- [x] Report contents, incomplete redaction, and browser/OS-managed download retention are disclosed; this does not make real-file handling safe.
 - [ ] Before any real artifact review, confirm exact rules, sharing permission, ownership, and qualified privacy review.
 - [ ] Privacy/data-flow documents match actual behavior.
 - [ ] Parent/guardian and qualified professional review completed before public commercial use.

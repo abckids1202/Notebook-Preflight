@@ -5,6 +5,14 @@
 @media(max-width:640px){.topbar{height:64px;padding:0 16px}.brand-copy strong{font-size:13px}.brand-copy small{font-size:9px}.local-chip{font-size:9px;padding:7px 9px}.page-wrap{padding:25px 14px 18px}.hero{align-items:flex-start;padding:4px 2px 18px}.hero h1{font-size:35px}.hero-subtitle{font-size:12px;max-width:92%}.hero-stamp{display:none}.desktop-break{display:none}.safety-banner{font-size:10px;padding:11px}.review-panel{padding:18px 15px}.panel-heading h2{font-size:20px}.required-note{display:none}.side-column{grid-template-columns:1fr}.results-heading{display:block}.export-actions{margin-top:14px}.export-actions button{flex:1;justify-content:center}.finding-card{grid-template-columns:1fr;padding:14px}.coach-review{border-left:0;border-top:1px solid #edf0f4;padding:12px 0 0;grid-template-columns:1fr 1.3fr}.footer{display:grid;text-align:center;line-height:1.6}.profile-inline{flex-wrap:wrap}.text-button{margin-left:0}}
 /* Explicitly separate the portfolio fixture flow from the guarded local-file flow. */
 .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:4px;border:1px solid #e3e8ef;border-radius:11px;background:#f2f5f9}
+
+/* Keep keyboard focus visible, including the visually hidden file inputs. */
+:focus-visible{outline:3px solid #267f79;outline-offset:3px}
+.file-drop:focus-within{outline:3px solid #267f79;outline-offset:3px;border-color:#267f79}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 .mode-switch button{min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#67758a;font-size:10px;font-weight:700}
 .mode-switch button[aria-pressed="true"]{background:#fff;color:#20334f;box-shadow:0 2px 8px #1d35520f}
 .input-mode{padding:15px;border:1px solid #e6ebf1;border-radius:12px;background:#fbfcfe}

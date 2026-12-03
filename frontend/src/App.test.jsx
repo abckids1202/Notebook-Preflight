@@ -74,6 +74,10 @@ describe("synthetic review workflow", () => {
     expect(report.downloadFile).toHaveBeenCalledWith(
       "notebook-preflight-report.html", expect.stringContaining("This profile is synthetic"), "text/html;charset=utf-8",
     );
+    const htmlCall = report.downloadFile.mock.calls.find(([name]) => name === "notebook-preflight-report.html");
+    expect(htmlCall[1]).toContain("accepted");
+    expect(htmlCall[1]).toContain("Checked the synthetic profile");
+    expect(htmlCall[1]).toContain("Notebook executed: no.");
   });
 
   it("rejects unsupported local file types with an accessible error", async () => {
@@ -143,5 +147,20 @@ describe("synthetic review workflow", () => {
     expect(screen.getByText("Optional AI explanation — on for this review")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Run checks/ }));
     expect(api.reviewSubmission).toHaveBeenLastCalledWith(expect.objectContaining({ ai_opt_in: true }));
+  });
+
+  it("shows a backend CSV record-limit error without rendering partial findings", async () => {
+    const user = userEvent.setup();
+    api.reviewSubmission.mockRejectedValueOnce(
+      new Error("The submission CSV exceeds the 10,000-data-record limit."),
+    );
+    render(<App />);
+    await screen.findByText("AI assistance is off");
+    await user.selectOptions(screen.getByLabelText("Choose a synthetic example"), "SYN-001");
+    await user.click(screen.getByRole("button", { name: "Load fixture" }));
+    await user.click(screen.getByRole("button", { name: /Run checks/ }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("10,000-data-record limit");
+    expect(screen.queryByRole("heading", { name: "Your review" })).not.toBeInTheDocument();
   });
 });

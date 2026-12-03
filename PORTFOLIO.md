@@ -25,8 +25,9 @@ The prototype intentionally answers a smaller technical question: can a local to
 
 - A React interface that defaults to a built-in synthetic-fixture demo, with a separate local-file mode. The latter requires a synthetic-only acknowledgement before selecting `.ipynb`/optional `.csv` files; it cannot verify their contents.
 - A FastAPI service that binds to loopback, bounds request/file sizes, loads synthetic fixture profiles, and returns structured findings.
-- A Python check engine that parses notebook JSON without running cells, checks exact output properties when required evidence is supplied, and labels static code-pattern signals for coach review.
-- HTML and JSON report downloads with limitation language and escaped text.
+- A Python check engine that parses notebook JSON without running cells, checks exact output properties when required evidence is supplied, and labels static code-pattern signals for coach review. CSV processing is capped at 10,000 data records; malformed or over-limit CSVs return explicit errors without partial findings.
+- HTML and JSON report downloads with limitation language and escaped markup. Reports may contain filenames, finding evidence/IDs, coach notes, and optional AI explanations; escaping does not redact sensitive text, and downloaded files are managed by the browser and operating system.
+- Added visible focus outlines, including around visually hidden file inputs, and reduced-motion support. This is a focused usability improvement, not a complete accessibility audit.
 - An optional, disabled-by-default AI explanation path. It can explain existing heuristic findings after explicit per-review opt-in and server-side provider configuration; the guarded smoke command only sends fixture `SYN-019` and claims provider success only on `PASS`.
 - A synthetic benchmark corpus with 28 cases and authored expected results.
 
@@ -46,7 +47,7 @@ flowchart LR
     CHECK -. optional opt-in only .-> AI[Configured AI provider explains eligible heuristic signals]
 ```
 
-The deterministic flow does not require an external service, database, login, telemetry, or notebook execution. If AI is configured and selected, short redacted excerpts can leave the device for the configured provider. Pattern redaction is incomplete, so the synthetic-only rule still applies.
+The deterministic flow does not require an external service, database, login, telemetry, or notebook execution. If AI is configured and selected, short pattern-redacted excerpts can leave the device for the configured provider. Redaction and the response phrase filter are best-effort, so the synthetic-only rule still applies; AI explanations are untrusted and non-authoritative.
 
 ## Key engineering and product decisions
 
@@ -72,15 +73,15 @@ The repository's current checks produced:
 
 | Check | Result | What it supports |
 |---|---:|---|
-| Python suite | 20 passed, 1 dependency deprecation warning | Current unit/API tests pass in this environment |
-| Frontend suite | 7 passed across 2 test files | Current component/report tests pass, including separated review modes, per-review AI consent, pending-read cancellation, and JSON/HTML report payloads |
+| Python suite | 25 passed; 1 Starlette/AnyIO deprecation warning | Current unit/API tests pass in this environment |
+| Frontend suite | 8 passed across 2 files | Covers fixture workflow, local-mode guard, opt-in, CSV error, and report state serialization |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
 | `npm audit` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.
 
-During this hardening stage, a local browser walkthrough of the bundled synthetic fixture flow was performed: choose fixture, review findings, change coach dispositions, and invoke the report export controls. The in-app browser did not expose saved files in Windows Downloads; JSON/HTML generation and coach decision data are asserted in the UI test. The optional external provider smoke check skipped because no provider configuration exists in the current process environment; no real provider is claimed as verified.
+A desktop Chrome walkthrough on 2 December loaded `SYN-019`, ran the review, displayed the visible network signal and “Not checked” execution evidence, set the network finding to `dismissed` with a coach note, and downloaded `notebook-preflight-report (1).json` and `notebook-preflight-report (1).html` into Downloads. The new files were inspected: JSON preserved the review state, cell evidence, disposition, note, `notebook_executed: false`, and `customer_validation_evidence: false`; HTML preserved the finding, evidence, disposition, note, and no-execution statement. The earlier 30 November files retained their prior size and timestamps. This is a manual Chrome smoke check, not browser E2E coverage. The optional external provider smoke check is not claimed as verified; no provider request was made during this hardening work.
 
 ## Current feature boundary
 
@@ -118,7 +119,7 @@ During this hardening stage, a local browser walkthrough of the bundled syntheti
 
 ## Delivery and project-management assessment
 
-The code is split into a small frontend, backend, tests, synthetic fixtures, and planning/evidence documents. A frontend lockfile exists; Python dependencies use bounded version ranges rather than a lockfile. The project directory is not currently a Git worktree, so there is no commit history or clean diff baseline to verify authorship, releases, or change progression. No CI configuration was found in the inspected project files.
+The code is split into a small frontend, backend, tests, synthetic fixtures, and planning/evidence documents. A frontend lockfile exists; Python dependencies use bounded version ranges rather than a lockfile. The project has local Git history: baseline commit `a66510d` is followed by hardening commit `17cbfde`, with branch `main` tracking `origin/main`. No CI configuration was found in the inspected project files.
 
 The most important next quality gate for any public demo is to keep the demo on synthetic cases and align planning claims with the actual interface. Before accepting real material, the project would need a separately authorized phase covering an official profile and source review, privacy/competition permissions, data lifecycle, threat review, and broader security/usability checks. This assessment does not authorize those activities.
 
@@ -142,7 +143,7 @@ Before presenting, verify fixture IDs against the case manifest and use only syn
 “Notebook cells are arbitrary code and can access files, network services, or credentials. For this prototype I kept the checker read-only and local. That makes the supported claim narrower: it inspects structure and supplied output; it does not verify a clean run.”
 
 **Why use deterministic checks and AI together?**  
-“Exact properties such as column names and IDs should use deterministic logic. AI is optional and limited to explaining an existing heuristic signal with allowed evidence references. It cannot set the check status or give a compliance verdict.”
+“Exact properties such as column names and IDs should use deterministic logic. AI is optional and limited to explaining an existing heuristic signal with allowed evidence references. The app does not use AI to set check status, but its phrase filter is best-effort; AI text remains untrusted and cannot be treated as a compliance, safety, or no-leakage verdict.”
 
 **What does the benchmark prove?**  
 “It proves that the current implementation matches expected outputs for 28 authored synthetic cases. The holdout is not blind, several checks have tiny samples, and none of this proves performance on real notebooks.”

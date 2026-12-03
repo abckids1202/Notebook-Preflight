@@ -20,14 +20,14 @@ The application consists of a React interface and a FastAPI service bound to `12
 
 1. In the default demo mode, the user chooses a bundled `SYN-###` fixture; no local file picker is rendered. In local-file mode, the user first acknowledges the synthetic-only restriction, then may choose one notebook and an optional CSV.
 2. UI sends the selected fixture contents or locally selected content to a loopback-only local API; the deterministic request stays on the same device.
-3. The UI restricts local-file extensions and each file to 2 MB; the API enforces request/content limits and validates notebook/CSV text through the check engine. It does not inspect a raw uploaded file's MIME type or verify that a local file is synthetic.
+3. The UI restricts local-file extensions and each file to 2 MB; the API enforces request/content limits and validates notebook/CSV text through the check engine. CSV parsing stops at the first data record over the 10,000-record limit, excluding the header and counting blank records. It retains the header and bounded ID values, not a full list of CSV rows. It does not inspect a raw uploaded file's MIME type or verify that a local file is synthetic.
 4. Parser extracts notebook structure; it does not import or run notebook code.
 5. Rule engine performs supported checks only against provided inputs and a synthetic profile.
 6. UI displays each finding and collects coach decisions.
-7. UI creates a report in the browser only when the user chooses an HTML or JSON export; it does not render a report-preview screen.
+7. UI creates a report in the browser only when the user chooses an HTML or JSON export; it does not render a report-preview screen. Reports can include filenames, finding evidence and IDs, coach notes, and optional AI explanations. HTML escaping prevents active markup, not disclosure of sensitive text; the browser and operating system control downloaded-file location and retention.
 8. The app keeps no persistent file store or database. In-memory request/session data is discarded when the browser session or service process ends.
 
-Do not log notebook source, outputs, dataset rows, secrets, or request bodies. The deterministic workflow makes no outbound content request. If the user configures AI and explicitly opts in, the provider receives up to five short redacted excerpts attached to existing heuristic findings, associated profile/rule identifiers, and limitations. It never receives notebook outputs or CSV contents. Treat the excerpt as a possible disclosure because pattern-based redaction can miss sensitive material.
+Do not log notebook source, outputs, dataset rows, secrets, or request bodies. The deterministic workflow makes no outbound content request. If the user configures AI and explicitly opts in, the provider receives up to five short pattern-redacted excerpts attached to existing heuristic findings, associated profile/rule identifiers, and limitations. It never receives notebook outputs or CSV contents. Treat the excerpt as a possible disclosure because pattern-based redaction can miss sensitive material. The response phrase filter is best-effort; it cannot guarantee that provider text will never sound like a definitive verdict.
 
 The optional provider smoke check lives at `tools/validation/check_ai_integration.py`. It refuses to send a request without `--send-synthetic-fixture` and is restricted to bundled case `SYN-019`. A real provider is verified only when that script reports `PASS`; unit tests with a fake provider do not establish real-provider availability or behavior.
 
@@ -66,11 +66,11 @@ If a required field is unknown, mark related checks not checked. Keep profile ch
 
 - Bind the API only to loopback; do not expose it to a LAN or public network.
 - Restrict accepted origins and request methods; protect against cross-origin requests to local services.
-- Limit each file to 2 MB, notebook cells to 500, and review request bodies to 8 MB.
+- Limit each file to 2 MB, notebook cells to 500, CSV data records to 10,000 (header excluded; blank records included), and review request bodies to 8 MB. Reject an over-limit CSV with HTTP 413 before returning findings.
 - Treat notebook text, Markdown, HTML outputs, and metadata as untrusted input; render as escaped text, never execute embedded HTML/JavaScript.
 - The implemented path does not create temporary upload files; selected contents are held in browser/request memory and are not persisted by the application.
 - Do not invoke a shell, install packages, import notebook modules, or execute notebook cells.
-- Scan for possible credentials without printing complete secrets in reports.
+- Scan for selected credential patterns; redaction is incomplete and reports may still contain sensitive text.
 - Make outbound network access unnecessary for core checks; optional AI is a distinct, user-approved transfer.
 
 ## 7. Reliability and usability

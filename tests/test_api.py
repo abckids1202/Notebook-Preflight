@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import CORPUS_DIR, create_app
 from backend.ai_provider import eligible_findings
+from backend.checks import MAX_CSV_RECORDS
 
 
 def local_client(app=None, client_ip="127.0.0.1"):
@@ -211,3 +212,39 @@ def test_request_size_limit() -> None:
     with local_client() as client:
         response = client.post("/api/review", content=b"x" * (8 * 1024 * 1024 + 1), headers={"Content-Type": "application/json"})
         assert response.status_code == 413
+
+
+def test_review_rejects_over_limit_csv_with_413_and_no_partial_findings() -> None:
+    with local_client() as client:
+        fixture = client.get("/api/fixtures/SYN-001").json()
+        response = client.post("/api/review", json={
+            "profile_id": fixture["profile_id"],
+            "fixture_case_id": fixture["case_id"],
+            "notebook_name": fixture["notebook_name"],
+            "notebook_text": fixture["notebook_text"],
+            "submission_name": "submission.csv",
+            "submission_text": "id,prediction\n" + "synthetic-row,0\n" * (MAX_CSV_RECORDS + 1),
+            "available_files": fixture["available_files"],
+        })
+
+    assert response.status_code == 413
+    assert response.json() == {
+        "detail": f"The submission CSV exceeds the {MAX_CSV_RECORDS:,}-data-record limit."
+    }
+
+
+def test_review_reports_csv_parse_failure_without_partial_findings() -> None:
+    with local_client() as client:
+        fixture = client.get("/api/fixtures/SYN-001").json()
+        response = client.post("/api/review", json={
+            "profile_id": fixture["profile_id"],
+            "fixture_case_id": fixture["case_id"],
+            "notebook_name": fixture["notebook_name"],
+            "notebook_text": fixture["notebook_text"],
+            "submission_name": "submission.csv",
+            "submission_text": f"id,prediction\n{'x' * 131_073},0\n",
+            "available_files": fixture["available_files"],
+        })
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "The submission CSV could not be parsed."}
