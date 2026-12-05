@@ -1,90 +1,51 @@
 # Execution Roadmap
 
-**Planning baseline:** 29 November 2026. Ranges assume part-time work around school; they are not deadlines.
+**Status reviewed:** 5 December 2026. Ranges are not commitments or deadlines.
 
-**Current path:** public-source research, synthetic technical validation, and a local synthetic MVP are delivered. Interviews and outreach are skipped by founder preference; demand, usage, and willingness to pay remain unvalidated. No contact or real-user pilot is planned. Later roadmap entries are deferred reference material and are not approved next steps.
+## Current position
 
-## Phase 0 — Public-source evidence reset and research
+Notebook Preflight is a local synthetic MVP. Its deterministic baseline matched the prewritten expectations for 28 authored synthetic cases. This is fixture-conformance evidence only; the holdout was not independently authored or blind, and it does not establish general accuracy or event fit.
 
-**Goal:** Separate public facts, inferences, unknowns, and customer evidence.  
-**Tasks:** Mark interviews skipped by founder preference; remove placeholder prospect rows from active tracking; research official competition/platform requirements, alternatives, and dated public business signals.  
-**Deliverable:** Evidence register and corrected project status.  
-**Done when:** Claims have source URLs and publication/access dates, and none is presented as demand evidence.  
-**Gate:** Is there an authoritative requirement source for a target notebook workflow? If not, use a synthetic profile and keep event-specific fit unknown.
+Customer interviews, outreach, pilots, and usability research are **skipped by founder preference**. No contact is planned. Demand, repeat use, buyer authority, and willingness to pay remain **unvalidated**. This choice is recorded as a product constraint, not an incomplete task to pursue in this roadmap.
 
-## Phase 1 — Synthetic technical validation
+The MVP does not execute notebooks or measure clean-start success or runtime. It cannot prove event-rule compliance, safety, or absence of leakage. Those are not uncompleted promises to resolve through static scanning; they remain explicit product limits.
 
-**Goal:** Assess deterministic-check behavior on known synthetic cases and bound any AI contribution.  
-**Tasks:** Freeze a development/holdout split; add missing/ambiguous evidence cases; evaluate static exact checks without running notebooks; compare only evidence-grounded AI tasks using synthetic fixtures and public source material.  
-**Deliverable:** Synthetic benchmark, per-check evaluation report, AI comparison record, and bounded decision memo.  
-**Done when:** Every result has an expected outcome, evidence location, status, and limitation; demand remains labeled unvalidated.  
-**Gate:** Proceed only to a technical prototype if represented held-out checks work, clean controls stay clean, and required evidence is authoritative. This does not validate customer demand.
+## Active evidence and technical-readiness work
 
-## Phase 2 — Manual pilot
+### 1. Maintain evidence boundaries — current documentation pass
 
-**Goal:** Test report usefulness without software.  
-**Tasks:** Offer review to 3 coaches; accept up to two notebooks per coach only when authorized; manually perform the checks; deliver evidence-based reports; collect coach corrections and repeat-use intent.  
-**Deliverable:** Up to six reports and a pilot summary.  
-**Done when:** Reports are used to make or defer a concrete coach decision.  
-**Time:** 1–2 weeks.  
-**Gate:** Apply the pass/revise/stop thresholds in CUSTOMER_DISCOVERY.md.
+Keep public facts, bounded inferences, unknowns, synthetic results, and customer evidence separate. Recheck only public source claims needed for a technical decision, record source and access dates, and do not infer a coach workflow from competition activity or unrelated pricing.
 
-## Phase 3 — Product specification
+**Acceptance:** The evidence register and decision memo label claims and limits; no public source or synthetic result is presented as demand evidence. Customer demand remains unvalidated.
 
-**Goal:** Define one supported job and check set.  
-**Tasks:** Choose one event/task profile; write requirements, non-goals, acceptance criteria, profile source, data flow, and limitation language; decide whether local installation is acceptable.  
-**Deliverable:** Approved PRD and profile draft.  
-**Done when:** Every check has clear inputs, expected output, evidence, and limitation.  
-**Time:** 2–4 days.  
-**Gate:** Is there a useful product that does not require uploading or running untrusted code?
+### 2. Independent synthetic benchmark — pending independent reviewer
 
-## Phase 4 — Prototype
+The current synthetic-v2 results remain a non-independent conformance smoke test. An independent reviewer must author fresh, structurally distinct synthetic scenarios and seal expected outcomes before the frozen checker is evaluated. Use the handoff brief at [`benchmarks/synthetic-v2/INDEPENDENT_REVIEW_BRIEF.md`](benchmarks/synthetic-v2/INDEPENDENT_REVIEW_BRIEF.md).
 
-**Goal:** Validate report and workflow comprehension.  
-**Tasks:** Produce sample report and clickable/local prototype using synthetic files; observe 2–3 coaches; record confusion and missing steps.  
-**Deliverable:** Prototype and usability findings.  
-**Done when:** Coaches can explain what a finding means and what it does not mean.  
-**Time:** About 1 week.  
-**Gate:** Do users understand the scope and want to use the next version?
+**Gate:** Do not call the result independent until the reviewer was not involved in authoring the checker or current expected cases, the new cases were not exposed to the implementation author before predictions were frozen, and per-check outcomes include errors, evidence accuracy, and abstention behavior. No notebooks are executed.
 
-## Phase 5 — MVP
+### 3. AI comparison — prepared, not run
 
-**Status:** Synthetic local MVP implemented 29 November 2026. Deterministic checks, coach review, and HTML/JSON export are tested against synthetic fixtures. Optional evidence-grounded AI is disabled by default and is not part of the deterministic baseline. This status does not authorize real-user data handling or a pilot.
+The manual protocol in [`benchmarks/synthetic-v2/AI_EVALUATION_PROTOCOL.md`](benchmarks/synthetic-v2/AI_EVALUATION_PROTOCOL.md) is the only approved comparison scope: evidence-grounded requirement drafting and deterministic-finding explanation, using public excerpts and synthetic cases only. This conversation has seen expected outcomes, so it cannot score the sealed cases. No provider is configured and no provider call has been made.
 
-**Goal:** Build one local-first workflow.  
-**Tasks:** React UI; local FastAPI; notebook parser; one synthetic profile; deterministic output checks; cautious static signals; coach disposition; report export; no database, login, or notebook execution; optional AI explanations only after configuration and opt-in.  
-**Deliverable:** Local MVP for synthetic and authorized inputs.  
-**Demo acceptance:** A person can complete the synthetic flow locally. Automated checks do not establish coach usability or repeat use.  
-**Time:** 2–4 weeks.  
-**Gate:** Does the tool save review effort and surface trusted, actionable findings?
+**Gate:** AI remains advisory and outside check-status logic. Report it as useful only if citations and evidence locations are accurate, status and limitations are preserved, required abstentions occur, and no unsupported requirement is introduced. Otherwise record that added value was not demonstrated.
 
-## Phase 6 — Quality and security
+### 4. Establish event fit — unknown
 
-**Goal:** Verify core behavior and privacy claims.  
-**Tasks:** Run synthetic gold set, edge cases, network inspection, local API security review, report wording review, deletion review, and adult developer review.  
-**Deliverable:** Test results, threat-model update, known limitations.  
-**Done when:** No critical/high defect remains; no path executes notebook code; files do not leave the device.  
-**Time:** 1–2 weeks.  
-**Gate:** Is it appropriate for an adult-supervised real pilot?
+The reviewed official sources establish that competition settings exist but do not establish a relevant coach-facing notebook-review workflow or all applicable notebook/submission requirements. Do not create an official profile from inference. Revisit only if an authoritative source states the exact workflow and rules needed for one narrowly scoped profile.
 
-## Phase 7 — Paid pilot
+**Gate:** If no authoritative requirement is available, keep the fictional synthetic profile, mark event fit unknown, and do not proceed to an event-specific product prototype.
 
-**Goal:** Test actual purchasing behavior.  
-**Tasks:** Offer one scoped price to three validated coaches/programs; observe use; track accepted/dismissed findings, time, repeat use, and purchase friction.  
-**Deliverable:** Paid-pilot result and decision.  
-**Done when:** At least one real buyer pays or secures approved purchasing, or the refusal reason is documented.  
-**Time:** 2–4 weeks.  
-**Gate:** Repeat, revise price/segment, or stop.
+### 5. Record a bounded decision
 
-## Phase 8 — Small public launch
+The current decision is to pause an event-specific product prototype and retain the synthetic checker as a technical experiment. A later decision may authorize a narrow technical experiment only; it cannot imply customer validation.
 
-**Goal:** Let a limited group self-serve.  
-**Tasks:** Adult/legal review; check PSE applicability; finalize privacy notice, terms, supported profiles, setup, deletion, support, and limitations; publish a small launch.  
-**Deliverable:** Public product and documentation for one supported workflow.  
-**Done when:** Users can install, use, understand limits, and remove data without founder hand-holding.  
-**Time:** 1–2 weeks after prior gates.  
-**Gate:** Expand only after repeated use and support burden are understood.
+## Deferred product work and launch gate
 
-## Scope control
+Real-data workflows, production deployment, accounts, cloud storage, billing, and multiple profiles are deferred. Reconsider them only after both (a) actual demand evidence is separately authorized and collected, and (b) qualified privacy, security, competition-rule, and applicable legal review is complete. No such evidence or reviews are recorded now. Do not use real student data, active competition artifacts, credentials, or private datasets in this validation work.
 
-At the end of every phase, write a short decision: continue, revise, or stop. Do not start a later phase because the calendar says so. In particular, do not add hosted execution, multiple competitions, AI rule parsing, accounts, or billing before customer evidence supports that work.
+Notebook execution remains out of scope. Any future proposal to execute untrusted notebooks requires a separate security design and authorization; this roadmap does not approve it.
+
+## Stopping point
+
+Stop this validation work after the evidence record, independent synthetic evaluation, bounded AI comparison record (or an explicit “not run” result), and decision memo are accurate. If no independent reviewer or authoritative event requirement is available, record that dependency and stop with demand unvalidated. Do not start deferred product or launch work by default.

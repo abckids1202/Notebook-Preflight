@@ -1,7 +1,7 @@
 # AI-First Validation Decision Memo
 
-**Decision date:** 29 November 2026.  
-**Decision:** Pause an event-specific product prototype; retain the small offline synthetic checker as a technical experiment.  
+**Decision date:** 5 December 2026.
+**Decision:** Pause an event-specific product prototype and all real-data or production work; retain the small offline synthetic checker as a technical experiment.
 **Customer interviews:** Skipped by founder preference; 0 recorded.  
 **Customer demand, coach usage, and willingness to pay:** **Unvalidated.**
 
@@ -17,7 +17,7 @@ Full claims, dates, classifications, and limitations are in [`research/public-ev
 
 ## Deterministic synthetic results
 
-The offline harness evaluated all 28 authored `synthetic-v2` cases. Status, finding code, and evidence pointer matched the prewritten expectation on **28/28 cases**. The 8 reserved cases also matched, but this is **not a blind or independent holdout**: the case definitions and checker were authored in the same work session. Treat the outcome as a fixture-conformance smoke result, not an accuracy estimate.
+The offline harness evaluated all 28 authored `synthetic-v2` cases. Status, finding code, and evidence pointer matched the prewritten expectation on **28/28 cases**. The 8 reserved cases also matched, but this is **not a blind or independent holdout**: the case definitions and checker were authored in the same work session. Treat the outcome as a fixture-conformance smoke result, not an accuracy estimate. An independent technical reviewer has not been selected or contacted; no independent benchmark result exists. The handoff brief specifies the conditions required before a later result may be called independent.
 
 Per-check sample sizes are too small for general performance claims; most checks have one or no reserved cases, so precision/recall are not estimable. The report is [`benchmarks/synthetic-v2/results/deterministic-baseline.md`](../benchmarks/synthetic-v2/results/deterministic-baseline.md), with machine-readable details in the adjacent JSON. No notebook was executed.
 
@@ -29,6 +29,6 @@ Per-check sample sizes are too small for general performance claims; most checks
 
 The baseline shows that a small local checker can match the expected results for these deliberately authored synthetic cases. It does not show that the checks fit a real competition workflow, that the official target events require notebooks, or that a coach would use or pay for them.
 
-**Decision:** Pause an event-specific prototype until an authoritative source documents a relevant notebook/submission requirement. Keep product scope and customer demand unresolved. Any later prototype decision is a separate technical authorization and would still leave demand unvalidated.
+**Decision:** Pause an event-specific prototype until an authoritative source documents a relevant notebook/submission requirement and the synthetic checker receives an independent technical evaluation. Keep production and real-data work gated on both demand evidence and qualified privacy/security review. Interviews and outreach remain skipped by founder preference, so demand, repeat use, buyer authority, and willingness to pay remain unvalidated. Any later technical prototype decision would still leave customer demand unvalidated.
 
-**Required statement:** “Technical feasibility assessed on synthetic fixtures; customer demand not validated.” Here, “assessed” refers only to the authored synthetic cases and their conformance run, not general accuracy or event fit.
+**Required statement:** “Technical feasibility assessed on synthetic fixtures; customer demand not validated.” Here, “assessed” refers only to the authored synthetic cases and their conformance run, not independent accuracy, general performance, or event fit. The AI comparison remains unrun, and no real AI provider was contacted.
