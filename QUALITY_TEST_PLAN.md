@@ -38,6 +38,8 @@ For each check, test positive, negative, missing-input, malformed-input, and edg
 
 - Run the synthetic cases through the FastAPI route and compare the corresponding check status with the authored expectation.
 - Complete the browser flow: load a fixture, run checks, change a disposition and note, and export HTML and JSON.
+- Run `npm run test:e2e` from `frontend/` after `npx playwright install chromium`. The local Playwright configuration starts only the loopback API and Vite servers; the Chromium test chooses `SYN-019` by keyboard, reviews the finding, records a disposition and note, and inspects both downloaded reports.
+- The browser suite checks the setup, findings, and export screens at desktop and 390-pixel mobile width with axe WCAG 2/2.1/2.2 A/AA rules, checks horizontal overflow on mobile, and fails on browser console errors or non-loopback requests in the desktop workflow. These checks do not replace manual screen-reader, keyboard, browser-coverage, or usability review.
 - Confirm each report includes evidence, synthetic profile/version, decisions, a no-execution statement, and limitations.
 - In hosted synthetic-demo mode, confirm the local-file option is hidden and the UI names the hosted, invite-only synthetic boundary.
 

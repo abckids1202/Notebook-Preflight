@@ -95,9 +95,11 @@ From `frontend/`:
 ```powershell
 npm test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavior, explicit CSV parser errors, missing evidence, synthetic fixture expectations, local and hosted API boundaries, invite-token validation, no-execution behavior, AI opt-in and smoke-check guard, report escaping, and UI error states. On 6 December, a local browser walkthrough loaded `SYN-019`, ran checks, dismissed the visible network signal with a note, and downloaded both JSON and HTML reports. The files preserved the disposition and note and stated that the notebook was not executed. This verifies the local workflow only; it is not a hosted deployment test, accessibility audit, security assessment, or cross-browser suite. See [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) and [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
+Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavior, explicit CSV parser errors, missing evidence, synthetic fixture expectations, local and hosted API boundaries, invite-token validation, no-execution behavior, AI opt-in and smoke-check guard, report escaping, and UI error states. The Playwright Chromium suite runs the local synthetic `SYN-019` journey through keyboard fixture selection, review, coach disposition/note, and actual JSON/HTML downloads; it checks for external requests and browser errors, scans desktop/mobile screens with axe, and checks 390-pixel layouts for horizontal overflow. This is local automated evidence, not a hosted deployment test, manual screen-reader review, user validation, or full cross-browser audit. See [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) and [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
 
 ## Project documents
 

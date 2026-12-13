@@ -296,7 +296,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="Notebook Preflight home">
+        <a className="brand" href="#top">
           <span className="brand-mark">NP</span>
           <span className="brand-copy"><strong>Notebook Preflight</strong><small>{hostedDemo ? "Invite-only synthetic demo" : "Local review workspace"}</small></span>
         </a>

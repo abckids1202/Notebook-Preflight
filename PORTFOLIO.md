@@ -76,6 +76,7 @@ The repository's current checks produced on 13 December 2026:
 | Python suite | 42 passed; 1 Starlette/AnyIO deprecation warning | Latest local run on commit `d194929`, including hosted boundary, readiness, and rate-limiter checks |
 | Frontend suite | 15 passed across 3 files | Covers fixture workflow, local-mode guard, opt-in, hosted UI behavior, API invite handling, invite-required state, CSV error, and report state serialization |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
+| Local browser E2E | 2 Playwright/Chromium tests passed | Completes keyboard fixture choice, real SYN-019 review, coach disposition/note, JSON/HTML downloads; no browser errors or external requests; six desktop/mobile axe scans found no WCAG A/AA violations, and a 390×844 viewport had no horizontal overflow |
 | `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |
 | Gitleaks | Full history and Git-visible worktree passed with two exact synthetic-test false positives allowlisted | No other secret-like values were found; this is not a security certification |
@@ -85,7 +86,7 @@ The repository's current checks produced on 13 December 2026:
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.
 
-A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set a coach disposition and note, and downloaded JSON and HTML reports. Both exports preserved the review decision and no-execution limitation. A local keyboard/contrast spot-check on 13 December found and corrected a low-contrast focus indicator. These were local checks, not hosted browser E2E or a complete accessibility review. No AI provider request was made. GitHub Actions built and scanned the container image; hosted browser E2E, responsive and screen-reader review, and load testing remain open.
+A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set a coach disposition and note, and downloaded JSON and HTML reports. A new local Playwright/Chromium suite automates that flow and inspects both real download files. Six axe WCAG A/AA scans across desktop/mobile setup, findings, and export states found no violations; the 390×844 mobile run had no horizontal overflow. These checks remain local and automated: hosted browser E2E, manual screen-reader review, broader viewport/browser coverage, and staging load tests remain open. No AI provider request was made.
 
 ## Current feature boundary
 
@@ -120,7 +121,7 @@ A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set
 - Notebook execution, clean-start verification, runtime measurement, or sandboxing.
 - Multiple coach accounts, saved workspaces, persistence, collaboration, cloud storage, telemetry, or an actual hosted deployment.
 - A report/session deletion control beyond normal browser/session handling and user management of downloaded files.
-- Hosted browser E2E, load testing, accessibility audit, and independent security/privacy review.
+- Hosted browser E2E, hosted load testing, manual screen-reader and comprehensive accessibility review, and independent security/privacy review.
 - A separate, independent benchmark set or statistically useful per-check accuracy estimate.
 
 ## Delivery and project-management assessment
