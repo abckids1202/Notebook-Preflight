@@ -37,6 +37,8 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 - Frontend suite: 14 passed.
 - Vite production build: passed.
 - Local browser walkthrough: `SYN-019` review, coach dismissal and note, and JSON/HTML exports verified; no browser console warnings or errors were observed.
+- Local hosted-mode HTTPS integration check: health/readiness, hosted profile, AI disabled, unauthenticated denial, valid invite review of `SYN-019`, `notebook_executed: false`, API no-store header, modified-fixture rejection, and wrong-origin rejection all passed against a loopback server. The client trusted only the temporary test certificate; no cloud provider was involved.
+- Hosted browser journey: not verified. The temporary self-signed certificate triggers a browser security interstitial; continuing past it requires a user handoff. API/UI test coverage is not equivalent to a rendered hosted browser walkthrough.
 - `git diff --check`: passed for tracked changes; Git reports line-ending conversion warnings.
 - `npm audit --audit-level=high`: found 0 vulnerabilities.
 - `pip-audit -r requirements-dev.txt`: no known vulnerabilities after updating pytest to a fixed release.
