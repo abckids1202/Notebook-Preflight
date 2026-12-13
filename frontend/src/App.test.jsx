@@ -97,6 +97,7 @@ describe("synthetic review workflow", () => {
     await user.click(screen.getByRole("button", { name: /Run checks/ }));
 
     expect(await screen.findByRole("heading", { name: "Your review" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your review" })).toHaveFocus();
     expect(api.reviewSubmission).toHaveBeenCalledWith(expect.objectContaining({
       profile_id: "PROFILE-SYN-001", fixture_case_id: "SYN-001", ai_opt_in: false,
     }));
@@ -105,6 +106,7 @@ describe("synthetic review workflow", () => {
     await user.type(screen.getByLabelText("Review note for Notebook structure"), "Checked the synthetic profile");
     await user.click(screen.getByRole("button", { name: /Continue to export/ }));
     expect(await screen.findByRole("heading", { name: "Take your review with you" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Take your review with you" })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Export JSON" }));
     expect(report.downloadFile).toHaveBeenCalledWith(
       "notebook-preflight-report.json", expect.any(String), "application/json",

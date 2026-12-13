@@ -26,6 +26,8 @@ function App() {
   const fixtureRequestRef = useRef(0);
   const notebookInputRef = useRef(null);
   const submissionInputRef = useRef(null);
+  const resultsHeadingRef = useRef(null);
+  const exportHeadingRef = useRef(null);
   const [health, setHealth] = useState(null);
   const [fixtures, setFixtures] = useState([]);
   const [inputMode, setInputMode] = useState("demo");
@@ -62,6 +64,11 @@ function App() {
       .finally(() => active && setBooting(false));
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (activeStep === "findings") resultsHeadingRef.current?.focus();
+    if (activeStep === "export") exportHeadingRef.current?.focus();
+  }, [activeStep]);
 
   const flaggedCount = useMemo(
     () => result?.findings.filter((finding) => ["issue_found", "needs_coach_review"].includes(finding.status)).length || 0,
@@ -463,9 +470,9 @@ function App() {
         )}
 
         {activeStep === "findings" && result && (
-          <section className="results-section" aria-labelledby="results-title" aria-live="polite">
+          <section className="results-section" aria-labelledby="results-title">
             <div className="stage-heading">
-              <div><p className="step-label">STEP 02 <span>·</span> FINDINGS</p><h2 id="results-title">Your review</h2><p className="stage-intro">{flaggedCount ? `${flaggedCount} result${flaggedCount === 1 ? " needs" : "s need"} attention or coach review.` : "Review each check result and its limitation."} No overall readiness score is calculated.</p></div>
+              <div><p className="step-label">STEP 02 <span>·</span> FINDINGS</p><h2 id="results-title" ref={resultsHeadingRef} tabIndex="-1">Your review</h2><p className="stage-intro">{flaggedCount ? `${flaggedCount} result${flaggedCount === 1 ? " needs" : "s need"} attention or coach review.` : "Review each check result and its limitation."} No overall readiness score is calculated.</p></div>
               <div className="stage-actions"><button className="quiet-button" type="button" onClick={() => setActiveStep("setup")}>← Back to setup</button><span className="result-count">{result.findings.length} checks</span></div>
             </div>
             {result.notebook_executed === false && <div className="execution-note"><span aria-hidden="true">○</span> Notebook cells were read as data only. The app did not execute them.</div>}
@@ -509,7 +516,7 @@ function App() {
         {activeStep === "export" && result && (
           <section className="export-stage" aria-labelledby="export-title">
             <div className="stage-heading">
-              <div><p className="step-label">STEP 03 <span>·</span> EXPORT</p><h2 id="export-title">Take your review with you</h2><p className="stage-intro">Choose a format when you are ready. A file is created only after you select an export.</p></div>
+              <div><p className="step-label">STEP 03 <span>·</span> EXPORT</p><h2 id="export-title" ref={exportHeadingRef} tabIndex="-1">Take your review with you</h2><p className="stage-intro">Choose a format when you are ready. A file is created only after you select an export.</p></div>
               <button className="quiet-button" type="button" onClick={() => setActiveStep("findings")}>← Back to findings</button>
             </div>
             <div className="export-layout">
