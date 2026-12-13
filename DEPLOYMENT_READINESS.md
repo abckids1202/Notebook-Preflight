@@ -1,7 +1,7 @@
 # Deployment Readiness
 
 **Status reviewed:** 13 December 2026
-**Decision:** Not ready for the selected invite-only hosted synthetic-demo release or for real-file production use. A provider-neutral hosted foundation exists, but staging, provider, scale, accessibility, rollback, and independent-review gates remain open. A source-backed competition profile is not required for this synthetic-only demo; it is a gate for any future real-file/event-specific release.
+**Decision:** Keep the verified demo local for now, as directed on 13 December 2026. The proposed invite-only hosted synthetic-demo release and any real-file production use are not ready. A provider-neutral hosted foundation exists, but provider selection, spend approval, staging, scale, accessibility, rollback, and independent-review gates remain open. A source-backed competition profile is not required for a synthetic-only demo; it is a gate for any future real-file/event-specific release.
 
 ## Implemented foundations
 
@@ -11,7 +11,7 @@
 - Hosted review accepts only the exact bundled synthetic fixture contents. It disables AI and arbitrary local-file review. The profile endpoint reports `official_profile_ready: false`.
 - Request bodies are bounded; review concurrency is capped per worker; responses include security headers, and API responses are marked no-store.
 - A non-root, multi-stage Dockerfile with an Alpine Python runtime, container health check, and readiness endpoint is present. The runtime image upgrades available base OS packages during build and removes pip tooling after installing runtime dependencies. Readiness fails if bundled fixture files are missing or outside the corpus.
-- GitHub Actions run #7 on commit `955295dd052d702415dae2197a9548ea118de27d` passed the backend, frontend, secrets, and container jobs after the hosted invite gate was added. The jobs include Python tests/dependency audit, frontend tests/build/npm audit, full-history secret scanning, and the high/critical container image scan. These scoped scans do not certify the image as vulnerability-free or the service as secure.
+- Latest GitHub Actions run [#14 for commit `f21faedd08f460db6d08a9d2e213257877c8011f`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824) passed the backend, frontend, secrets, and container jobs. These scoped scans do not certify the image as vulnerability-free or the service as secure.
 - The UI uses same-origin API paths in builds and a Vite proxy for local development. The current colors and simplified layout are preserved.
 
 ## Open production gates
@@ -23,7 +23,7 @@
 5. **Feature and usability verification:** validate the complete browser workflow against the source-backed profile, including malformed and oversized inputs, exact checks, abstentions, coach dispositions, and both report exports. Complete keyboard, responsive, screen-reader, and contrast review with no blocking issues. Since interviews and usability research remain skipped, label this as internal accessibility/usability review, not user validation.
 6. **Operations:** add deploy/rollback instructions, configuration validation, health/readiness behavior, content-free monitoring, alert thresholds, incident response, retention statements, and a release checklist. Test failure and rollback in staging before any controlled production release.
 
-The provider-neutral procedures are drafted in [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md). A researched staging candidate is recorded in [`HOSTING_DECISION.md`](HOSTING_DECISION.md), but it is not selected or approved. These procedures are not provider configuration and have not been exercised. The invite-only release remains blocked until provider approval and the relevant staging, monitoring, and rollback steps are completed and evidenced.
+The provider-neutral procedures are drafted in [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md). A researched staging candidate is recorded in [`HOSTING_DECISION.md`](HOSTING_DECISION.md), but it is not selected or approved; the current direction is to keep the app local. These procedures are not provider configuration and have not been exercised. Reconsider hosting only if the owner later changes that direction and obtains provider, account, and spend approval; the hosted release still requires the documented staging, monitoring, and rollback evidence.
 
 ## API and access behavior
 
@@ -33,7 +33,7 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 
 ## Verification record
 
-- Python suite: 33 passed, with one Starlette/AnyIO deprecation warning.
+- Python suite on commit `f21faedd08f460db6d08a9d2e213257877c8011f`: 40 passed, with one Starlette/AnyIO deprecation warning.
 - Frontend suite: 15 passed across 3 files.
 - Vite production build: passed.
 - Local browser walkthrough: `SYN-019` review, coach dismissal and note, and JSON/HTML exports verified; no browser console warnings or errors were observed.
@@ -48,10 +48,10 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 - `npm audit --audit-level=high`: found 0 vulnerabilities.
 - `pip-audit -r requirements-dev.txt`: no known vulnerabilities after updating pytest to a fixed release.
 - Gitleaks full-history and working-tree scans: passed after narrowing two historical synthetic test-literal false positives to exact fingerprints; generated ignored bytecode was excluded from the source scan.
-- GitHub Actions run #7 for commit `955295dd052d702415dae2197a9548ea118de27d`: all four jobs passed (backend, frontend, secrets, container). Dependency and secret scans passed, frontend tests/build passed, and the Docker build and configured Trivy high/critical scan passed. This is scoped CI evidence, not an independent security certification.
+- Latest GitHub Actions run [#14 for commit `f21faedd08f460db6d08a9d2e213257877c8011f`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824): all four jobs passed (backend, frontend, secrets, container). The backend job passed all 40 Python tests and pip-audit; frontend passed all 15 tests, npm audit, and the Vite build; Gitleaks and the Docker build plus configured Trivy high/critical scan passed. This is scoped CI evidence, not an independent security certification.
 - Docker build and image scan were run in GitHub Actions; Docker is unavailable locally.
-- Synthetic load-runner unit tests: 7 passed; local 5-second runner smoke check: passed.
-- Cloud deployment, load test, independent security review, official-profile validation, and staging rollback: **not run**.
+- Synthetic load-runner unit tests: included in the 40-test Python suite above; local 5-second runner smoke check: passed.
+- Cloud deployment, hosted 30-minute load test, independent security review, official-profile validation, and staging rollback: **not run**.
 
 ## Readiness claim
 

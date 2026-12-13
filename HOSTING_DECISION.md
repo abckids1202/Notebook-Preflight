@@ -4,6 +4,8 @@
 **Research checked:** 13 December 2026.
 **Release target:** Invite-protected synthetic demo. No real files.
 
+**Current direction:** Keep the project local for now, per founder decision on 13 December 2026. No total monthly spend cap, hosting account, or deployment has been approved. Treat the provider recommendation below as dormant research; do not create an account or stage the service under this decision.
+
 ## Recommendation
 
 Use a Render Web Service built from the existing Dockerfile for the first staging deployment, in Render's Singapore region. Start with the paid `0.5c-512mb` compute plan listed at **$7/month**. This is a staging candidate, not a claim that 512 MB will meet the capacity target. Run the agreed workload test; if memory headroom or latency fails, keep staging blocked and request approval before upgrading to the `1c-2g` plan listed at **$25/month**.

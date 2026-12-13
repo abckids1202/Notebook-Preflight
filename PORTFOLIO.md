@@ -73,13 +73,14 @@ The repository's current checks produced on 13 December 2026:
 
 | Check | Result | What it supports |
 |---|---:|---|
-| Python suite | 33 passed; 1 Starlette/AnyIO deprecation warning | Current unit/API tests, including hosted boundary and readiness checks, pass in this environment |
+| Python suite | 40 passed; 1 Starlette/AnyIO deprecation warning | Latest local run on commit `f21faed`, including hosted boundary, readiness, and load-runner guard checks |
 | Frontend suite | 15 passed across 3 files | Covers fixture workflow, local-mode guard, opt-in, hosted UI behavior, API invite handling, invite-required state, CSV error, and report state serialization |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
 | `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |
 | Gitleaks | Full history and Git-visible worktree passed with two exact synthetic-test false positives allowlisted | No other secret-like values were found; this is not a security certification |
-| GitHub Actions run #7 | All four jobs passed on commit `955295d` | Backend and frontend checks, dependency audits, full-history secret scan, and high/critical image scan passed; this is not a security certification |
+| GitHub Actions run [#14](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824) | All four jobs passed on commit `f21faed` | Backend (40 Python tests and pip-audit), frontend (15 tests, npm audit, Vite build), Gitleaks, Docker build, and configured Trivy high/critical scan passed; this is not a security certification |
+| Local load-runner smoke check | 1,058 SYN-001 requests, all 200, zero invalid responses/errors | Five-second loopback run only; this does not establish hosted capacity or memory headroom |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.

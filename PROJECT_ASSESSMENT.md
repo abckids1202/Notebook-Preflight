@@ -25,7 +25,7 @@ Interviews and outreach were skipped by founder preference. Demand, use, buyer i
 | Planning and evidence | PRD, workflow, architecture, roadmap, privacy/security, quality plan, customer-discovery notes, public evidence register, and coding-agent constraints. |
 | Packaging and CI | Multi-stage non-root Dockerfile with Alpine runtime and `/api/ready` health check. `.github/workflows/ci.yml` runs Python/frontend checks and dependency, Gitleaks history, and high/critical Trivy scans. Python requirements use bounded ranges rather than a lockfile. |
 
-The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. The Docker and CI hardening changes are committed; GitHub Actions run #7 passed all four jobs on commit `955295dd052d702415dae2197a9548ea118de27d`, including the hosted invite-gating change. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
+The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. GitHub Actions run [#14](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824) passed all four jobs on commit `f21faedd08f460db6d08a9d2e213257877c8011f`; that commit adds a bounded synthetic load runner and its local verification instructions. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
 
 ## Feature status
 
@@ -68,7 +68,7 @@ The architecture document now labels report preview and official source-backed p
 
 | Command/check | Result |
 |---|---|
-| `python -m pytest -q` from project root | **33 passed**, one Starlette/AnyIO deprecation warning. |
+| `python -m pytest -q` from project root | **40 passed**, one Starlette/AnyIO deprecation warning, on commit `f21faed`. |
 | `npm test` from `frontend/` | **15 passed** across 3 files, including hosted invite API handling and invite-required UI. |
 | `npm run build` from `frontend/` | **Passed**; Vite transformed 31 modules. |
 | `python tools/validation/check_ai_integration.py` | **No-send guard verified (exit 2):** without the explicit flag it makes no provider request. |
@@ -79,7 +79,7 @@ The architecture document now labels report preview and official source-backed p
 
 The v2 split is 20 development cases and 8 reserved holdout cases. Corpus documentation explicitly says the holdout is not blind because fixtures and evaluator were authored in the same work session. Several check types have only one case; many checks have no holdout examples. Therefore the benchmark shows conformance to authored examples only. It does not estimate real-world precision/recall or establish product utility.
 
-The automated frontend suite uses jsdom and is not a full hosted browser automation, cross-browser suite, or accessibility audit. Local browser reviews exercised the synthetic workflow and keyboard interaction; a targeted keyboard/contrast review also found and fixed the low-contrast focus indicator. A separate local HTTPS integration check exercised public probes, invite-gated profile/catalog/fixture reads, invite-required review, exact `SYN-019` review, no-execution/no-store behavior, tampered-fixture rejection, and origin rejection. These checks did not render the actual hosted deployment UI; hosted browser verification remains open. GitHub Actions run #7 passed backend, frontend, secret scan, and container scan on the current invite-gating commit. No real provider was called, no notebook was run, and no real student/competition files were used.
+The automated frontend suite uses jsdom and is not a full hosted browser automation, cross-browser suite, or accessibility audit. Local browser reviews exercised the synthetic workflow and keyboard interaction; a targeted keyboard/contrast review also found and fixed the low-contrast focus indicator. A separate local HTTPS integration check exercised public probes, invite-gated profile/catalog/fixture reads, invite-required review, exact `SYN-019` review, no-execution/no-store behavior, tampered-fixture rejection, and origin rejection. These checks did not render the actual hosted deployment UI; hosted browser verification remains open. GitHub Actions run #14 passed backend, frontend, secret scan, and container scan on commit `f21faed`. No real provider was called, no notebook was run, and no real student/competition files were used.
 
 ## Main risks and gaps
 
@@ -106,14 +106,14 @@ The automated frontend suite uses jsdom and is not a full hosted browser automat
 - Any future external or public use needs a qualified privacy/legal review and adult/guardian involvement for business, provider, contracts, or data-handling decisions as project guidance already notes.
 - Provider-specific deployment, incident handling, monitoring/alerts, retention verification, staging, and rollback have not been configured or verified. Provider-neutral drafts are in [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md) and [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
 
-## Recommended priority order to reach the selected release
+## Recommended next steps under the current local-only choice
 
-1. Keep the synthetic-only positioning prominent; do not present fixtures as customer evidence or an official event profile.
-2. Confirm GitHub Actions passes on the latest invite-gating commit.
-3. Have a parent/guardian review and approve a provider, region, account ownership, and explicit spending limit. [`HOSTING_DECISION.md`](HOSTING_DECISION.md) contains the current recommendation; no account or spend is authorized yet.
-4. Configure and test the provider-specific network/data controls in staging. Complete hosted browser/accessibility checks, load targets, monitoring, incident, and rollback verification before distributing any invite links.
+1. Continue using the loopback-only local synthetic demo; keep real student and active competition files out of scope.
+2. Finish the unverified local quality work that can be completed without hosting: full responsive and screen-reader review, then fix any blocking issues and update the evidence record.
+3. Keep provider recommendation and budget approval dormant. If the owner later chooses to revisit hosting, [`HOSTING_DECISION.md`](HOSTING_DECISION.md) is a research note only; an adult account owner must review current terms, total costs, and the explicit spending cap before any account or staging work.
+4. Treat hosted staging, hosted browser/accessibility checks, provider-level load targets, monitoring, incident, and rollback verification as future gates. Do not distribute invite links before they pass.
 5. Treat real-file handling as a separate future release requiring an authoritative profile plus qualified privacy, security, competition-rule, and legal review. Customer interviews and demand validation remain skipped/unvalidated by founder choice.
 
 ## Stopping point
 
-Current evidence supports a local synthetic MVP and hosted synthetic-demo groundwork only. The path to the selected release is provider approval followed by verified staging; no invite links have been distributed. Stop before real-user research, real data processing, official competition claims, external AI testing with private content, commercial claims, or public launch. Demand and willingness to pay remain unvalidated.
+Current evidence supports a local synthetic MVP and hosted synthetic-demo groundwork only. The current decision is to keep it local; no provider, spend cap, or deployment is approved, and no invite links have been distributed. Stop before real-user research, real data processing, official competition claims, external AI testing with private content, commercial claims, or public launch. Demand and willingness to pay remain unvalidated.
