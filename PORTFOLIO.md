@@ -84,7 +84,7 @@ The repository's current checks produced on 13 December 2026:
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.
 
-A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set a coach disposition and note, and downloaded JSON and HTML reports. Both exports preserved the review decision and no-execution limitation. This was a local manual walkthrough, not hosted browser E2E coverage. No AI provider request was made. GitHub Actions built and scanned the container image; hosted browser E2E, load testing, and accessibility review remain unverified.
+A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set a coach disposition and note, and downloaded JSON and HTML reports. Both exports preserved the review decision and no-execution limitation. A local keyboard/contrast spot-check on 13 December found and corrected a low-contrast focus indicator. These were local checks, not hosted browser E2E or a complete accessibility review. No AI provider request was made. GitHub Actions built and scanned the container image; hosted browser E2E, responsive and screen-reader review, and load testing remain open.
 
 ## Current feature boundary
 
