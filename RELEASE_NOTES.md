@@ -1,30 +1,38 @@
-# Controlled Synthetic Demo — Draft Release Notes
+# Notebook Preflight — Local Portfolio Demo Release Notes
 
-**Status:** Pre-release; not deployed or available to invitees.
-**Release target:** Invite-only hosted synthetic demonstration.
-**Current direction:** Keep the demo local for now. These hosted release notes remain an inactive draft until a provider, account owner, and total spend cap are explicitly approved.
+**Status:** Verified local synthetic demo; not deployed or offered as a hosted service.
+**Current direction:** Keep the demo local. Hosted release work is deferred until the owner changes this decision and completes the approval and readiness gates in [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
 
 ## Short description
 
-Notebook Preflight is a portfolio demonstration of how a coach could review selected notebook and submission signals before sign-off. This release target uses only bundled synthetic examples. It demonstrates exact checks, evidence-linked findings, coach dispositions, and report exports; it does not claim customer demand or real-world competition readiness.
+Notebook Preflight is a local portfolio demonstration of a coach review workflow for notebook submissions. It runs deterministic checks against a fictional synthetic profile, presents evidence-linked findings for human review, and exports JSON or HTML reports. It demonstrates technical feasibility only; customer demand, repeat use, buyer authority, and willingness to pay remain unvalidated.
 
-## Planned demo capabilities
+## Recommended demo flow
 
-- Choose from bundled `SYN-###` examples and run deterministic checks against the fictional synthetic profile.
-- Inspect exact mismatches and cautious static signals with evidence locations and limitations.
-- Record a coach disposition and note for the current session.
-- Export the review as JSON or print-friendly HTML.
-- Access the hosted demonstration through a short-lived invite link, once staging and the required release gates are approved.
+1. Start the loopback API and Vite interface using the Windows commands in [`README.md`](README.md).
+2. Stay in **Synthetic fixture demo** and load bundled case `SYN-019`.
+3. Run the review. Inspect the visible network-call signal and its evidence; treat it as a coach-review finding, not proof of rule violation or safe/unsafe behavior.
+4. Set a coach disposition and add a short synthetic note.
+5. Download and inspect both JSON and print-friendly HTML reports. Confirm the report states that no notebook was executed and that the result does not prove compliance or absence of leakage.
+
+The browser E2E suite automates this workflow and reads the downloaded report contents. GitHub Actions run [#19](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49117522637) passed all five jobs, including two Playwright/Chromium E2E tests. This is automated local evidence, not user validation or a full accessibility audit.
+
+## Included capabilities
+
+- Bundled synthetic `SYN-###` fixtures and a fictional practice profile.
+- Basic notebook JSON parsing without executing cells.
+- Exact checks only for requirements represented in the supplied synthetic evidence.
+- Cautious static signals with evidence locations and coach dispositions.
+- In-session notes and JSON/HTML report downloads.
+- Local-only browser and API workflow; default API binding is loopback.
 
 ## Boundaries
 
-- Hosted review accepts only exact bundled synthetic fixtures. It does not accept arbitrary local uploads or real student or competition material.
-- AI is disabled in hosted mode. Notebook cells are never executed.
-- A result applies only to the evidence and checks shown. The product cannot prove rule compliance, safety, successful execution, or absence of data leakage.
-- Invite links are bearer credentials and can be replayed until expiry. They expire within 24 hours; rotating the signing key invalidates outstanding links.
-- Customer interviews and outreach were skipped by founder preference. Demand, repeat use, buyer authority, willingness to pay, and user-validated usability remain unvalidated.
-- This draft is not an announcement of availability. The service has not been deployed, staging has not been verified, and it is not ready for production use.
+- Use the bundled synthetic fixture demo for this portfolio walkthrough. The separate local-file mode accepts files after a synthetic-only acknowledgement, but that acknowledgement cannot verify file contents; this project is not approved for real student, personal, licensed, or active competition data.
+- Keep optional AI off for the demo. No live AI provider integration has been verified; provider configuration and explicit per-review opt-in would transfer eligible excerpts externally.
+- Notebook cells are never executed. The product cannot prove successful execution, rule compliance, safety, or absence of leakage.
+- The profile is fictional and has no official competition source. Findings are bounded review aids; a “no issue found” result applies only to checks that ran on the supplied evidence.
+- Interviews and outreach were skipped by founder preference. No customer, demand, usability, or willingness-to-pay validation is claimed.
+- The project is not production-ready. Hosted deployment, staging, provider configuration, independent security/privacy review, manual screen-reader review, and hosted load/rollback verification remain open.
 
-## Release gate
-
-Do not distribute invite links until a hosting provider and cost are approved, provider-level TLS/network controls are configured, hosted browser and accessibility checks pass, workload and rollback tests pass in staging, and an independent security/privacy review is complete. Keep the demo synthetic-only unless a separate future release authorizes a source-backed profile and real-file handling.
+This document describes the current local portfolio demo. It does not announce a hosted release. Revisit hosting only after an explicit direction change and completion of the approvals and gates documented in [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
