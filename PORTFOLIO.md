@@ -24,7 +24,7 @@ The prototype intentionally answers a smaller technical question: can a local to
 ## What I built
 
 - A React interface that defaults to a built-in synthetic-fixture demo, with a separate local-file mode. The latter requires a synthetic-only acknowledgement before selecting `.ipynb`/optional `.csv` files; it cannot verify their contents.
-- A FastAPI service with a loopback-only local mode and an invite-protected hosted mode. Hosted mode accepts only exact bundled synthetic fixtures, disables AI, and exposes liveness/readiness checks; it is not deployed.
+- A FastAPI service with a loopback-only local mode and an invite-protected hosted mode. Hosted profile and fixture APIs require an invite, reviews accept only exact bundled synthetic fixtures, AI is disabled, and liveness/readiness probes remain public; it is not deployed.
 - A Python check engine that parses notebook JSON without running cells, checks exact output properties when required evidence is supplied, and labels static code-pattern signals for coach review. CSV processing is capped at 10,000 data records; malformed or over-limit CSVs return explicit errors without partial findings.
 - HTML and JSON report downloads with limitation language and escaped markup. Reports may contain filenames, finding evidence/IDs, coach notes, and optional AI explanations; escaping does not redact sensitive text, and downloaded files are managed by the browser and operating system.
 - Added visible focus outlines, including around visually hidden file inputs, and reduced-motion support. This is a focused usability improvement, not a complete accessibility audit.
@@ -74,7 +74,7 @@ The repository's current checks produced on 13 December 2026:
 | Check | Result | What it supports |
 |---|---:|---|
 | Python suite | 33 passed; 1 Starlette/AnyIO deprecation warning | Current unit/API tests, including hosted boundary and readiness checks, pass in this environment |
-| Frontend suite | 14 passed across 3 files | Covers fixture workflow, local-mode guard, opt-in, hosted UI behavior, API invite handling, CSV error, and report state serialization |
+| Frontend suite | 15 passed across 3 files | Covers fixture workflow, local-mode guard, opt-in, hosted UI behavior, API invite handling, invite-required state, CSV error, and report state serialization |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
 | `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |

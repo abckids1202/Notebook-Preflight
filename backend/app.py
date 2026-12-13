@@ -127,13 +127,19 @@ class RequestBoundaryMiddleware:
         await self.app(scope, receive, send)
 
 
-class HostedReviewAuthMiddleware:
+class HostedInviteAuthMiddleware:
     def __init__(self, app: ASGIApp, settings: RuntimeSettings) -> None:
         self.app = app
         self.settings = settings
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if self.settings.hosted and scope.get("type") == "http" and scope.get("method") == "POST" and scope.get("path") == "/api/review":
+        path = scope.get("path", "")
+        method = scope.get("method")
+        protected_read = method == "GET" and (
+            path == "/api/profile" or path == "/api/fixtures" or path.startswith("/api/fixtures/")
+        )
+        protected_review = method == "POST" and path == "/api/review"
+        if self.settings.hosted and scope.get("type") == "http" and (protected_read or protected_review):
             authorization = next((value.decode("latin-1") for key, value in scope.get("headers", []) if key.lower() == b"authorization"), "")
             scheme, _, token = authorization.partition(" ")
             try:
@@ -141,7 +147,7 @@ class HostedReviewAuthMiddleware:
                     raise InvalidInvite("Invalid or expired invitation link.")
                 verify_invite(token.strip(), self.settings.invite_signing_key)
             except InvalidInvite:
-                await JSONResponse({"detail": "This invite link is invalid or expired. Request a new invite."}, status_code=401)(scope, receive, send)
+                await JSONResponse({"detail": "A valid invite link is required or the link has expired."}, status_code=401)(scope, receive, send)
                 return
         await self.app(scope, receive, send)
 
@@ -276,7 +282,7 @@ def create_app(ai_provider: AIProvider | None = None, settings: RuntimeSettings 
     app.state.runtime_settings = settings
     app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(RequestBoundaryMiddleware, settings=settings)
-    app.add_middleware(HostedReviewAuthMiddleware, settings=settings)
+    app.add_middleware(HostedInviteAuthMiddleware, settings=settings)
     app.add_middleware(ReviewConcurrencyMiddleware, limit=settings.max_concurrent_reviews)
     app.add_middleware(SecurityHeadersMiddleware, hosted=settings.hosted)
     app.add_middleware(

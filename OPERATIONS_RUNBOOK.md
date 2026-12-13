@@ -21,7 +21,7 @@ Use synthetic inputs and a test invite only. Record the build digest, provider/r
 
 - Confirm `/api/health` and `/api/ready` succeed; verify readiness returns an error when a required bundled fixture is unavailable in a disposable test build.
 - Complete fixture selection, review, evidence inspection, disposition/note, and JSON and HTML export in a supported desktop browser and a narrow/mobile viewport.
-- Confirm unauthenticated, expired, malformed, wrong-origin, wrong-host, modified-fixture, and arbitrary-file requests are rejected. Confirm hosted UI hides local-file selection and AI is disabled.
+- Confirm unauthenticated access to the profile, fixture catalog, individual fixture files, and review endpoint is rejected. Confirm expired/malformed invites, wrong-origin/host requests, modified fixtures, and arbitrary-file review are rejected. Confirm `/api/health` and `/api/ready` stay reachable to probes, while the hosted UI shows the invite-required state and hides local-file selection. Confirm AI is disabled.
 - Verify exports preserve coach disposition and limitation language, escape active markup, and do not imply compliance, safety, successful execution, or no leakage.
 - Verify provider, proxy, application, monitoring, and backup systems retain no notebook, fixture request body, report, invite token, note, or authorization header. Retain only approved, content-free operational telemetry.
 - Complete keyboard-only, screen-reader, contrast, responsive layout, and browser error review. Log blocking issues and fix them before continuing.

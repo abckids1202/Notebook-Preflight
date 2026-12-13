@@ -62,16 +62,23 @@ def test_hosted_review_requires_invite_and_accepts_only_exact_fixture(monkeypatc
         assert client.get("/api/health").json() == {
             "ok": True, "ai_configured": False, "hosted_demo": True, "official_profile_ready": False,
         }
-        profile = client.get("/api/profile").json()
-        assert profile["deployment_mode"] == "hosted"
-        assert profile["local_file_review_enabled"] is False
-
-        fixture = client.get("/api/fixtures/SYN-001").json()
-        response = client.post("/api/review", json=fixture)
-        assert response.status_code == 401
+        assert client.get("/api/profile").status_code == 401
+        assert client.get("/api/fixtures").status_code == 401
+        assert client.get("/api/fixtures/SYN-001").status_code == 401
 
         token = create_invite(b"k" * 32, "https://demo.example.test")
         headers = {"Authorization": f"Bearer {token}"}
+        profile_response = client.get("/api/profile", headers=headers)
+        assert profile_response.status_code == 200
+        profile = profile_response.json()
+        assert profile["deployment_mode"] == "hosted"
+        assert profile["local_file_review_enabled"] is False
+        assert client.get("/api/fixtures", headers=headers).status_code == 200
+
+        fixture = client.get("/api/fixtures/SYN-001", headers=headers).json()
+        response = client.post("/api/review", json=fixture)
+        assert response.status_code == 401
+
         response = client.post("/api/review", json={
             "profile_id": fixture["profile_id"],
             "fixture_case_id": fixture["case_id"],

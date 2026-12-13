@@ -28,7 +28,13 @@ function clearInviteToken() {
 
 async function request(path, options = {}) {
   const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers };
-  if (path === "/api/review" && options.method === "POST") {
+  const protectedHostedRoute = (
+    path === "/api/profile"
+    || path === "/api/fixtures"
+    || path.startsWith("/api/fixtures/")
+    || (path === "/api/review" && options.method === "POST")
+  );
+  if (protectedHostedRoute) {
     const token = inviteToken();
     if (token) headers.Authorization = `Bearer ${token}`;
   }

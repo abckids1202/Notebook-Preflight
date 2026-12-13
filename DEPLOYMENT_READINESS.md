@@ -7,7 +7,7 @@
 
 - Local mode remains the default and stays loopback-only.
 - Hosted mode fails to start without an HTTPS public origin, an allowed-host list, and a signing key of at least 32 bytes.
-- Hosted review requests require an HMAC-signed bearer invite with a maximum 24-hour lifetime. The front end reads the invite from the URL fragment, moves it to session storage, and sends it only on review requests.
+- Hosted profile, fixture-catalog, fixture-file, and review API requests require an HMAC-signed bearer invite with a maximum 24-hour lifetime. The front end reads the invite from the URL fragment, moves it to session storage, and sends it only on protected API requests. Health and readiness remain public for platform probes; static HTML/JavaScript is served publicly, but the hosted review workflow shows an invite-required state and its protected API data is unavailable without a valid link.
 - Hosted review accepts only the exact bundled synthetic fixture contents. It disables AI and arbitrary local-file review. The profile endpoint reports `official_profile_ready: false`.
 - Request bodies are bounded; review concurrency is capped per worker; responses include security headers, and API responses are marked no-store.
 - A non-root, multi-stage Dockerfile with an Alpine Python runtime, container health check, and readiness endpoint is present. The runtime image upgrades available base OS packages during build and removes pip tooling after installing runtime dependencies. Readiness fails if bundled fixture files are missing or outside the corpus.
@@ -23,21 +23,21 @@
 5. **Feature and usability verification:** validate the complete browser workflow against the source-backed profile, including malformed and oversized inputs, exact checks, abstentions, coach dispositions, and both report exports. Complete keyboard, responsive, screen-reader, and contrast review with no blocking issues. Since interviews and usability research remain skipped, label this as internal accessibility/usability review, not user validation.
 6. **Operations:** add deploy/rollback instructions, configuration validation, health/readiness behavior, content-free monitoring, alert thresholds, incident response, retention statements, and a release checklist. Test failure and rollback in staging before any controlled production release.
 
-The provider-neutral procedures are drafted in [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md). They are not provider configuration and have not been exercised. The invite-only release remains blocked until the relevant staging, monitoring, and rollback steps are completed and evidenced.
+The provider-neutral procedures are drafted in [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md). A researched staging candidate is recorded in [`HOSTING_DECISION.md`](HOSTING_DECISION.md), but it is not selected or approved. These procedures are not provider configuration and have not been exercised. The invite-only release remains blocked until provider approval and the relevant staging, monitoring, and rollback steps are completed and evidenced.
 
 ## API and access behavior
 
-The existing review endpoint remains the processing interface. In hosted mode it requires `Authorization: Bearer <invite>` and accepts only a bundled fixture whose notebook, output, profile, and file inventory exactly match the server copy. The profile response exposes deployment mode and whether local-file review is enabled. `/api/health` reports service liveness and hosted-demo status; `/api/ready` checks that the synthetic corpus is readable. Neither endpoint reports an official profile as ready.
+The existing review endpoint remains the processing interface. In hosted mode `/api/profile`, `/api/fixtures`, `/api/fixtures/{case_id}`, and `/api/review` require `Authorization: Bearer <invite>`. Review accepts only a bundled fixture whose notebook, output, profile, and file inventory exactly match the server copy. `/api/health` and `/api/ready` remain public for platform probes. Neither endpoint reports an official profile as ready.
 
 Invite links are bearer credentials and can be replayed until expiry. There is no per-link revocation registry; rotating the signing key invalidates all outstanding invites. The in-process concurrency limit is per worker and is not a substitute for provider-level rate limiting or a tested multi-instance capacity policy.
 
 ## Verification record
 
 - Python suite: 33 passed, with one Starlette/AnyIO deprecation warning.
-- Frontend suite: 14 passed.
+- Frontend suite: 15 passed across 3 files.
 - Vite production build: passed.
 - Local browser walkthrough: `SYN-019` review, coach dismissal and note, and JSON/HTML exports verified; no browser console warnings or errors were observed.
-- Local hosted-mode HTTPS integration check: health/readiness, hosted profile, AI disabled, unauthenticated denial, valid invite review of `SYN-019`, `notebook_executed: false`, API no-store header, modified-fixture rejection, and wrong-origin rejection all passed against a loopback server. The client trusted only the temporary test certificate; no cloud provider was involved.
+- Local hosted-mode HTTPS integration check: the static page and public health/readiness probes loaded; unauthenticated profile, fixture-catalog, individual-fixture, and review requests were rejected; a valid invite loaded protected data and reviewed `SYN-019`; `notebook_executed: false`, API no-store, modified-fixture rejection, and wrong-origin rejection were verified against a loopback server. The client trusted only the temporary test certificate; no cloud provider was involved.
 - Hosted browser journey: not verified. The temporary self-signed certificate triggers a browser security interstitial; continuing past it requires a user handoff. API/UI test coverage is not equivalent to a rendered hosted browser walkthrough.
 - `git diff --check`: passed for tracked changes; Git reports line-ending conversion warnings.
 - `npm audit --audit-level=high`: found 0 vulnerabilities.

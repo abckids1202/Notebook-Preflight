@@ -49,9 +49,9 @@ Open `http://127.0.0.1:5173`. Stay in **Synthetic fixture demo**, choose a `SYN-
 
 ## Hosted synthetic-demo mode
 
-The repository now contains a provider-neutral container and a fail-closed hosted mode, but **it is not a production release**. Hosted mode requires `NOTEBOOK_PREFLIGHT_ALLOWED_HOSTS`, an HTTPS `NOTEBOOK_PREFLIGHT_PUBLIC_ORIGIN`, and a signing key of at least 32 bytes in `NOTEBOOK_PREFLIGHT_INVITE_SIGNING_KEY`. It accepts only invite-authorized reviews of exact bundled synthetic fixtures, disables AI, and hides arbitrary local-file selection. It reports `official_profile_ready: false` because no source-backed profile exists.
+The repository now contains a provider-neutral container and a fail-closed hosted mode, but **it is not a production release**. Hosted mode requires `NOTEBOOK_PREFLIGHT_ALLOWED_HOSTS`, an HTTPS `NOTEBOOK_PREFLIGHT_PUBLIC_ORIGIN`, and a signing key of at least 32 bytes in `NOTEBOOK_PREFLIGHT_INVITE_SIGNING_KEY`. A valid invite is required to load the hosted profile and fixture catalog or run an exact bundled synthetic review. AI is disabled and arbitrary local-file selection is hidden. `/api/health` and `/api/ready` remain public for service probes. The app reports `official_profile_ready: false` because no source-backed profile exists.
 
-The API uses short-lived signed bearer links (maximum 24 hours); links can be replayed until expiry, and rotating the signing key invalidates every outstanding link. `/api/health` is the liveness endpoint; `/api/ready` checks the bundled synthetic corpus. GitHub Actions run #3 on commit `e661c22` passed backend tests/audit, frontend tests/build/audit, full-history secret scanning, and the high/critical container scan. A passing scan is not a security certification. The current service includes a per-process concurrency cap, but edge rate limiting, TLS/reverse-proxy configuration, an approved cloud provider, a workload capacity target, and independent security review are still required before deployment. Do not expose the container publicly or use real student/competition files. See [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
+The API uses short-lived signed bearer links (maximum 24 hours); links can be replayed until expiry, and rotating the signing key invalidates every outstanding link. `/api/health` is the liveness endpoint; `/api/ready` checks the bundled synthetic corpus. GitHub Actions runs #3 and #6 passed backend tests/audit, frontend tests/build/audit, full-history secret scanning, and the high/critical container scan. A passing scan is not a security certification. The current service includes a per-process concurrency cap, but edge rate limiting, TLS/reverse-proxy configuration, an approved cloud provider, a workload capacity target, and independent security review are still required before deployment. Do not expose the container publicly or use real student/competition files. See [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
 
 ## AI configuration (optional)
 
@@ -110,6 +110,7 @@ Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavi
 - [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) — checks and technical quality gates.
 - [`PROJECT_ASSESSMENT.md`](PROJECT_ASSESSMENT.md) — as-built feature status, test evidence, gaps, and project risks.
 - [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md) — hosted-mode implementation status and remaining production gates.
+- [`HOSTING_DECISION.md`](HOSTING_DECISION.md) — researched staging-provider recommendation and approval boundary.
 - [`RELEASE_NOTES.md`](RELEASE_NOTES.md) — draft positioning and release limits for the invite-only synthetic demo.
 - [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md) — provider-neutral staging, invite, incident, and rollback procedures; not yet exercised.
 - [`PORTFOLIO.md`](PORTFOLIO.md) — portfolio case study, demo script, and interview-ready technical explanations.

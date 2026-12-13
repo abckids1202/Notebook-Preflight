@@ -1,7 +1,7 @@
 # Product Requirements Document — Notebook Preflight
 
-**Status:** Product hypothesis; synthetic local MVP implemented. Requirements below separate current implementation from incomplete target requirements. See [`PROJECT_ASSESSMENT.md`](PROJECT_ASSESSMENT.md) for the current as-built review.
-**Date:** 2 December 2026
+**Status:** Product hypothesis; local synthetic MVP and provider-neutral invite-protected hosted synthetic-demo groundwork implemented. The hosted demo is not staged or deployed. Requirements below separate implemented behavior from incomplete target requirements. See [`PROJECT_ASSESSMENT.md`](PROJECT_ASSESSMENT.md) and [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
+**Date:** 13 December 2026
 
 **Owner:** Solo student founder
 
@@ -43,6 +43,10 @@ Research links (accessed 29 November 2026; claim labels and limitations are in r
 - nbval: https://nbval.readthedocs.io/en/latest/
 
 **Customer interviews and outreach are skipped by founder preference. Demand, usage, and willingness to pay remain unvalidated.** No market-size estimate or uniqueness claim is made.
+
+### Hosted synthetic-demo boundary
+
+The hosted mode is a separate, un-deployed release candidate. A signed invite is required to load the hosted profile, fixture catalog, individual fixture inputs, and review endpoint. Health and readiness probes remain public. Hosted reviews accept only exact bundled synthetic fixture content; AI and arbitrary local-file review are disabled. The static application shell is publicly reachable if a provider exposes it, but protected profile/fixture data and review functionality are unavailable without a valid invite. This does not authorize real student or competition files.
 
 ## 4. Users and buying roles
 
@@ -103,6 +107,13 @@ An Indonesian AI/ML instructor or coach is a proposed user segment, not a valida
 - Downloadable HTML/JSON report with evidence and limitations. Reports can include filenames, finding evidence and IDs, coach notes, and optional AI explanations; escaping does not remove sensitive text, and the browser/OS controls download location and retention.
 - Loopback API and transient app/request memory; no accounts, database, telemetry, cloud storage, or notebook execution.
 - Optional external AI explanation only when server-side configuration is complete and the user explicitly opts in for the individual review. AI output cannot change check status and is intended only to explain eligible heuristic signals; citation checks and the phrase filter are limited safeguards. Phrase filtering is best-effort, so explanations remain untrusted and may still sound definitive.
+
+### Implemented hosted-demo groundwork; not deployed
+
+- Hosted mode fails closed without an HTTPS origin, allowed-host list, and server signing key. It requires a short-lived signed invite for protected profile/fixture/review APIs; public health/readiness probes remain available.
+- Only exact bundled `SYN` fixture inputs can be reviewed; AI is disabled and arbitrary local-file review is unavailable.
+- A non-root multi-stage Docker image, readiness-backed container health check, CI dependency/secret/image scans, and an invite-generation script are present.
+- No cloud account, provider TLS/proxy controls, edge rate limits, monitoring, measured capacity, staging, rollback test, or public release is in place.
 
 ### Not implemented in the current MVP
 

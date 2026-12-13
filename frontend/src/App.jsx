@@ -266,13 +266,14 @@ function App() {
   }
 
   if (bootError) {
+    const inviteRequired = /invite/i.test(bootError);
     return (
       <main className="boot-screen boot-error">
         <div className="brand-mark">NP</div>
         <p className="eyebrow">Notebook Preflight</p>
-        <h1>Local service unavailable</h1>
-        <p>{bootError}</p>
-        <p className="muted">Start the FastAPI service on 127.0.0.1:8000, then reload this page.</p>
+        <h1>{inviteRequired ? "Invite required" : "Review service unavailable"}</h1>
+        <p role="alert">{bootError}</p>
+        <p className="muted">{inviteRequired ? "Open a current invite link. If it has expired, ask the sender to issue a new one." : "For a local demo, start the FastAPI service on 127.0.0.1:8000, then reload this page."}</p>
       </main>
     );
   }

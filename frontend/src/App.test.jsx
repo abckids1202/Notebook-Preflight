@@ -52,6 +52,14 @@ beforeEach(() => {
 });
 
 describe("synthetic review workflow", () => {
+  it("shows an invite recovery message when hosted access is missing or expired", async () => {
+    api.getProfile.mockRejectedValueOnce(new Error("A valid invite link is required or the link has expired."));
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Invite required" })).toBeInTheDocument();
+    expect(screen.getByText("Open a current invite link. If it has expired, ask the sender to issue a new one.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Run checks" })).not.toBeInTheDocument();
+  });
+
   it("hides local file review in the invite-only hosted synthetic demo", async () => {
     api.getProfile.mockResolvedValueOnce({
       profile_id: "PROFILE-SYN-001", version: "1.0.0", name: "Synthetic Practice Profile",

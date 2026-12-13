@@ -24,9 +24,9 @@ MVP behavior and defaults:
 
 ### Hosted synthetic-demo boundary
 
-The provider-neutral hosted mode is a synthetic demo, not authorization to handle real files. It requires an explicit HTTPS public origin, allowed host list, and 32-byte-or-longer server signing key; it disables AI and rejects review requests unless the caller presents a valid invite and submits the exact contents of a bundled synthetic fixture. Arbitrary file review is disabled in this mode until an official profile and all release gates are completed.
+The provider-neutral hosted mode is a synthetic demo, not authorization to handle real files. It requires an explicit HTTPS public origin, allowed host list, and 32-byte-or-longer server signing key; it disables AI and requires a valid invite for profile and fixture-catalog reads as well as review requests. A hosted review must submit the exact contents of a bundled synthetic fixture. Only health and readiness endpoints are public for service probes. Arbitrary file review is disabled in this mode until an official profile and all release gates are completed.
 
-Invite links are bearer credentials carried in the URL fragment, then placed in browser session storage and sent only in the review `Authorization` header. Links expire within 24 hours but can be replayed until expiry. There is no per-link revocation registry; rotate the signing key to invalidate all outstanding links. Do not log invite headers or tokens at the provider, proxy, application, or monitoring layer.
+Invite links are bearer credentials carried in the URL fragment, then placed in browser session storage and sent only in protected API `Authorization` headers. The hosted UI shows an invite-required state if protected profile or fixture requests fail. Links expire within 24 hours but can be replayed until expiry. There is no per-link revocation registry; rotate the signing key to invalidate all outstanding links. Do not log invite headers or tokens at the provider, proxy, application, or monitoring layer.
 
 The API adds a per-worker in-flight review cap, but it does not implement shared distributed rate limiting. `/api/health` reports liveness and `/api/ready` checks the bundled corpus. A selected hosting provider must enforce edge-level rate and abuse limits before any public exposure. TLS termination, trusted proxy configuration, cloud secrets, monitoring, and independent security review are not configured or verified. GitHub Actions run #3 on commit `e661c22` passed dependency, secret-history, and high/critical image scans. These checks are scoped and do not certify the product as secure or ready for production. Do not treat the Dockerfile or container build as production approval.
 
@@ -114,7 +114,7 @@ Because the founder is 16, involve a parent/guardian in paid pilots, contracts, 
 - [x] Notebook HTML/JavaScript is not rendered as active content and notebook cells are not executed.
 - [x] Selected suspected-secret patterns are redacted in finding evidence; pattern matching can miss secrets and does not redact every report field.
 - [x] Report contents, incomplete redaction, and browser/OS-managed download retention are disclosed; this does not make real-file handling safe.
-- [x] Hosted mode fails closed without host/origin/signing-key configuration, requires an invite for reviews, disables AI, and accepts only exact bundled fixtures.
+- [x] Hosted mode fails closed without host/origin/signing-key configuration, requires an invite for profile/fixture/review APIs, disables AI, and accepts only exact bundled fixtures.
 - [x] Hosted API responses include no-store and security headers; request concurrency is bounded per worker.
 - [x] Readiness endpoint checks that all bundled synthetic fixture inputs exist inside the corpus; Docker health check uses this endpoint.
 - [x] Local Python/npm dependency audits and Gitleaks source/history scans pass; two exact historical synthetic test-literal fingerprints are excluded.

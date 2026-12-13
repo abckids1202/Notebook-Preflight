@@ -50,7 +50,7 @@ For each check, test positive, negative, missing-input, malformed-input, and edg
 - Confirm a 10,001-record CSV produces HTTP 413, an empty findings response, and a visible frontend error; blank records count toward the 10,000-data-record cap.
 - Confirm local API rejects arbitrary origins and non-loopback clients and rejects oversized requests.
 - Confirm hosted mode refuses startup without required host, HTTPS origin, and signing-key configuration.
-- Confirm missing, malformed, expired, or tampered invite tokens receive HTTP 401 before review processing; valid invites can review only an exact bundled fixture.
+- Confirm profile, fixture-catalog, individual-fixture, and review routes require a valid invite in hosted mode; missing, malformed, expired, or tampered tokens receive HTTP 401. Valid invites can review only an exact bundled fixture. Health and readiness remain public for service probes.
 - Confirm hosted mode rejects arbitrary or modified notebook/output contents, rejects an unapproved origin/host, disables AI even if AI environment variables are set, and adds security/no-store headers.
 - Confirm `/api/health` reports liveness and `/api/ready` returns 503 when required synthetic fixture inputs are unavailable.
 - Confirm review concurrency is bounded per worker and deployment gates require provider-level rate limiting; an in-process cap is not evidence of global capacity.
