@@ -11,7 +11,7 @@
 - Hosted review accepts only the exact bundled synthetic fixture contents. It disables AI and arbitrary local-file review. The profile endpoint reports `official_profile_ready: false`.
 - Request bodies are bounded; review concurrency is capped per worker; responses include security headers, and API responses are marked no-store.
 - A non-root, multi-stage Dockerfile with an Alpine Python runtime, container health check, and readiness endpoint is present. The runtime image upgrades available base OS packages during build and removes pip tooling after installing runtime dependencies. Readiness fails if bundled fixture files are missing or outside the corpus.
-- Latest GitHub Actions run [#22 for commit `d8cdd347e7e254244fb3af38015a447eab59538b`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119126610) passed all five jobs: backend, frontend, secrets, container, and Chromium browser E2E. These scoped scans do not certify the image as vulnerability-free or the service as secure.
+- Latest GitHub Actions run [#24 for commit `d75b2001e833ff9a1b51a8ff649ca07732f46f5a`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119745286) passed all five jobs: backend, frontend, secrets, container, and Chromium browser E2E. These scoped scans do not certify the image as vulnerability-free or the service as secure.
 - The UI uses same-origin API paths in builds and a Vite proxy for local development. The current colors and simplified layout are preserved.
 
 ## Open production gates
@@ -33,7 +33,7 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 
 ## Verification record
 
-- Python suite: 42 passed, with one Starlette/AnyIO deprecation warning; the same suite passed in Actions run #22 on commit `d8cdd347e7e254244fb3af38015a447eab59538b`.
+- Python suite: 42 passed, with one Starlette/AnyIO deprecation warning; the same suite passed in Actions run #24 on commit `d75b2001e833ff9a1b51a8ff649ca07732f46f5a`.
 - Frontend suite: 15 passed across 3 files.
 - Vite production build: passed.
 - Playwright/Chromium browser suite: 4 tests passed. It covers local fixture selection/review/export and a separate loopback HTTPS hosted-mode flow with missing, invalid, and valid invite states, fixture-only review, disposition/note, and both actual report downloads. No browser errors or non-loopback requests occurred. Nine axe WCAG 2/2.1/2.2 A/AA scans across local desktop/mobile and hosted setup/findings/export screens reported no violations; the local mobile flow had no horizontal overflow at 390×844. The hosted-mode server uses a temporary self-signed certificate that Playwright ignores; this does not establish provider TLS configuration. These automated results do not replace manual screen-reader or complete accessibility review.
@@ -49,7 +49,7 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 - `npm audit --audit-level=high`: found 0 vulnerabilities.
 - `pip-audit -r requirements-dev.txt`: no known vulnerabilities after updating pytest to a fixed release.
 - Gitleaks full-history and working-tree scans: passed after narrowing two historical synthetic test-literal false positives to exact fingerprints; generated ignored bytecode was excluded from the source scan.
-- GitHub Actions run [#22 for source commit `d8cdd347e7e254244fb3af38015a447eab59538b`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119126610): all five jobs passed, including the four Playwright/Chromium tests. CI scans remain scoped evidence, not an independent security certification.
+- GitHub Actions run [#24 for source commit `d75b2001e833ff9a1b51a8ff649ca07732f46f5a`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119745286): all five jobs passed, including the four Playwright/Chromium tests. CI scans remain scoped evidence, not an independent security certification.
 - Docker build and image scan were run in GitHub Actions; Docker is unavailable locally.
 - Synthetic load-runner unit tests: included in the 42-test Python suite above; local 5-second runner smoke check: passed.
 - Cloud deployment, hosted 30-minute load test, manual screen-reader review, independent security review, official-profile validation, and staging rollback: **not run**.

@@ -73,14 +73,14 @@ The repository's current checks produced on 13 December 2026:
 
 | Check | Result | What it supports |
 |---|---:|---|
-| Python suite | 42 passed; 1 Starlette/AnyIO deprecation warning | Local run and GitHub Actions run #22 on commit `d8cdd34`; backend suite includes hosted boundary, readiness, and rate-limiter checks |
+| Python suite | 42 passed; 1 Starlette/AnyIO deprecation warning | Local run and GitHub Actions run #24 on commit `d75b200`; backend suite includes hosted boundary, readiness, and rate-limiter checks |
 | Frontend suite | 15 passed across 3 files | Covers fixture workflow, local-mode guard, opt-in, hosted UI behavior, API invite handling, invite-required state, CSV error, and report state serialization |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
 | Browser E2E | 4 Playwright/Chromium tests passed | Covers local and loopback HTTPS hosted-mode flows, missing/invalid invite denial, valid invite review, coach disposition/note, and JSON/HTML downloads; nine axe scans found no WCAG A/AA violations; no browser errors or external requests; local 390×844 viewport had no horizontal overflow. The temporary self-signed certificate is ignored, so provider TLS remains unverified |
 | `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |
 | Gitleaks | Full history and Git-visible worktree passed with two exact synthetic-test false positives allowlisted | No other secret-like values were found; this is not a security certification |
-| GitHub Actions run [#22](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119126610) | All five jobs passed on commit `d8cdd34` | Backend (42 Python tests and pip-audit), frontend (15 tests, npm audit, Vite build), Gitleaks, Docker build and configured Trivy high/critical scan, plus 4 Playwright/Chromium E2E tests with nine axe scans passed; this is not a security certification |
+| GitHub Actions run [#24](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119745286) | All five jobs passed on commit `d75b200` | Backend (42 Python tests and pip-audit), frontend (15 tests, npm audit, Vite build), Gitleaks, Docker build and configured Trivy high/critical scan, plus 4 Playwright/Chromium E2E tests with nine axe scans passed; this is not a security certification |
 | Local load-runner smoke check | 20 SYN-001 requests, all 200, zero invalid responses/errors | Five-second loopback run, paced at 4 request starts/second; this does not establish hosted capacity or memory headroom |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 

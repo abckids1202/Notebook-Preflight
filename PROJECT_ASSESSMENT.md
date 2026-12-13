@@ -25,7 +25,7 @@ Interviews and outreach were skipped by founder preference. Demand, use, buyer i
 | Planning and evidence | PRD, workflow, architecture, roadmap, privacy/security, quality plan, customer-discovery notes, public evidence register, and coding-agent constraints. |
 | Packaging and CI | Multi-stage non-root Dockerfile with Alpine runtime and `/api/ready` health check. `.github/workflows/ci.yml` runs Python/frontend checks and dependency, Gitleaks history, and high/critical Trivy scans. Python requirements use bounded ranges rather than a lockfile. |
 
-The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. GitHub Actions run [#22](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119126610) passed all five jobs on commit `d8cdd347e7e254244fb3af38015a447eab59538b`, including local and loopback hosted-mode Chromium browser flows. The browser suite verifies invite-required/invalid-invite handling and the valid hosted synthetic review/export path. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
+The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. GitHub Actions run [#24](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119745286) passed all five jobs on commit `d75b2001e833ff9a1b51a8ff649ca07732f46f5a`, including local and loopback hosted-mode Chromium browser flows. The browser suite verifies invite-required/invalid-invite handling and the valid hosted synthetic review/export path. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
 
 ## Feature status
 
@@ -68,7 +68,7 @@ The architecture document now labels report preview and official source-backed p
 
 | Command/check | Result |
 |---|---|
-| `python -m pytest -q` from project root | **42 passed**, one Starlette/AnyIO deprecation warning; GitHub Actions run #22 passed the same backend suite on commit `d8cdd34`. |
+| `python -m pytest -q` from project root | **42 passed**, one Starlette/AnyIO deprecation warning; GitHub Actions run #24 passed the same backend suite on commit `d75b200`. |
 | `npm test` from `frontend/` | **15 passed** across 3 files, including hosted invite API handling and invite-required UI. |
 | `npm run build` from `frontend/` | **Passed**; Vite transformed 31 modules. |
 | `npm run test:e2e` from `frontend/` | **4 passed** in local Chromium. The tests ran the local and loopback hosted-mode `SYN-019` flows, checked missing/invalid invite denial, recorded a coach disposition and note, and read both actual download files. Nine local desktop/mobile/hosted axe scans reported no WCAG A/AA violations; the 390×844 local flow had no horizontal overflow. |
@@ -80,7 +80,7 @@ The architecture document now labels report preview and official source-backed p
 
 The v2 split is 20 development cases and 8 reserved holdout cases. Corpus documentation explicitly says the holdout is not blind because fixtures and evaluator were authored in the same work session. Several check types have only one case; many checks have no holdout examples. Therefore the benchmark shows conformance to authored examples only. It does not estimate real-world precision/recall or establish product utility.
 
-The frontend has jsdom tests and local Chromium E2E for both modes. The browser suite covers desktop/mobile local screens plus the hosted-mode invite-required, invalid-invite, and valid-invite review/export flow on loopback HTTPS. Nine axe scans reported no violations; the 390×844 local viewport had no horizontal overflow. Playwright ignores the temporary self-signed certificate, so this does not verify trusted TLS or a provider deployment. It does not replace manual screen-reader review or full cross-browser coverage. Local browser reviews also exercised keyboard interaction and corrected a low-contrast focus indicator. GitHub Actions run [#22](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119126610) passed all five jobs with these four browser tests. No real provider was called, no notebook was run, and no real student/competition files were used.
+The frontend has jsdom tests and local Chromium E2E for both modes. The browser suite covers desktop/mobile local screens plus the hosted-mode invite-required, invalid-invite, and valid-invite review/export flow on loopback HTTPS. Nine axe scans reported no violations; the 390×844 local viewport had no horizontal overflow. Playwright ignores the temporary self-signed certificate, so this does not verify trusted TLS or a provider deployment. It does not replace manual screen-reader review or full cross-browser coverage. Local browser reviews also exercised keyboard interaction and corrected a low-contrast focus indicator. GitHub Actions run [#24](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119745286) passed all five jobs with these four browser tests. No real provider was called, no notebook was run, and no real student/competition files were used.
 
 ## Main risks and gaps
 
