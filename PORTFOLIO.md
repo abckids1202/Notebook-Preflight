@@ -79,12 +79,12 @@ The repository's current checks produced on 13 December 2026:
 | `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |
 | Gitleaks | Full history and Git-visible worktree passed with two exact synthetic-test false positives allowlisted | No other secret-like values were found; this is not a security certification |
-| CI security workflow | Configured, not yet run on GitHub | Adds Python/npm dependency audits, full-history secret scanning, and high/critical container scanning |
+| GitHub Actions run #3 | All four jobs passed on commit `e661c22` | Backend and frontend checks, dependency audits, full-history secret scan, and high/critical image scan passed; this is not a security certification |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.
 
-A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set a coach disposition and note, and downloaded JSON and HTML reports. Both exports preserved the review decision and no-execution limitation. This was a local manual walkthrough, not hosted browser E2E coverage. No AI provider request was made. Docker, Python dependency audit, hosted CI scans, load testing, and accessibility review are not yet verified.
+A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set a coach disposition and note, and downloaded JSON and HTML reports. Both exports preserved the review decision and no-execution limitation. This was a local manual walkthrough, not hosted browser E2E coverage. No AI provider request was made. GitHub Actions built and scanned the container image; hosted browser E2E, load testing, and accessibility review remain unverified.
 
 ## Current feature boundary
 
@@ -119,12 +119,12 @@ A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set
 - Notebook execution, clean-start verification, runtime measurement, or sandboxing.
 - Multiple coach accounts, saved workspaces, persistence, collaboration, cloud storage, telemetry, or an actual hosted deployment.
 - A report/session deletion control beyond normal browser/session handling and user management of downloaded files.
-- Hosted browser E2E, load testing, accessibility audit, and independent security/privacy review. CI scans are configured but have not yet run on GitHub.
+- Hosted browser E2E, load testing, accessibility audit, and independent security/privacy review.
 - A separate, independent benchmark set or statistically useful per-check accuracy estimate.
 
 ## Delivery and project-management assessment
 
-The code is split into a small frontend, backend, tests, synthetic fixtures, and planning/evidence documents. A frontend lockfile exists; Python dependencies use bounded version ranges rather than a lockfile. A GitHub Actions workflow now runs tests, builds, and configured security scans. The release changes are isolated on `codex/controlled-synthetic-release`; the working tree contains existing user frontend changes and is not yet committed.
+The code is split into a small frontend, backend, tests, synthetic fixtures, and planning/evidence documents. A frontend lockfile exists; Python dependencies use bounded version ranges rather than a lockfile. A GitHub Actions workflow runs tests, builds, and configured security scans. Release changes are committed on `codex/controlled-synthetic-release` and pushed to its upstream; the tree was clean at the latest check.
 
 The most important next quality gate for any public demo is to keep the demo on synthetic cases and align planning claims with the actual interface. Before accepting real material, the project would need a separately authorized phase covering an official profile and source review, privacy/competition permissions, data lifecycle, threat review, and broader security/usability checks. This assessment does not authorize those activities.
 
