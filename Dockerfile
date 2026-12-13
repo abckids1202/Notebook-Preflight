@@ -11,7 +11,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     NOTEBOOK_PREFLIGHT_MODE=hosted
 WORKDIR /app
 COPY requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y setuptools wheel \
+    && pip uninstall -y pip
 COPY backend/ ./backend/
 COPY benchmarks/synthetic-v2/ ./benchmarks/synthetic-v2/
 COPY --from=frontend-build /workspace/frontend/dist/ ./frontend/dist/
