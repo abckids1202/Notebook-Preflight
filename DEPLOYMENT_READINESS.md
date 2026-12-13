@@ -10,7 +10,7 @@
 - Hosted review requests require an HMAC-signed bearer invite with a maximum 24-hour lifetime. The front end reads the invite from the URL fragment, moves it to session storage, and sends it only on review requests.
 - Hosted review accepts only the exact bundled synthetic fixture contents. It disables AI and arbitrary local-file review. The profile endpoint reports `official_profile_ready: false`.
 - Request bodies are bounded; review concurrency is capped per worker; responses include security headers, and API responses are marked no-store.
-- A non-root, multi-stage Dockerfile, container health check, and readiness endpoint are present. The runtime image upgrades available base OS packages during build and removes pip tooling after installing runtime dependencies. Readiness fails if bundled fixture files are missing or outside the corpus.
+- A non-root, multi-stage Dockerfile with an Alpine Python runtime, container health check, and readiness endpoint is present. The runtime image upgrades available base OS packages during build and removes pip tooling after installing runtime dependencies. Readiness fails if bundled fixture files are missing or outside the corpus.
 - CI is configured to run Python and frontend tests/builds, Python and npm dependency audits, a full-history secret scan, and a high/critical container image scan. These new CI scans have not yet run on GitHub.
 - The UI uses same-origin API paths in builds and a Vite proxy for local development. The current colors and simplified layout are preserved.
 

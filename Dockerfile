@@ -5,23 +5,21 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.11-slim AS app
+FROM python:3.11-alpine AS app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     NOTEBOOK_PREFLIGHT_MODE=hosted
 WORKDIR /app
 COPY requirements.txt ./requirements.txt
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* \
+RUN apk upgrade --no-cache \
     && pip install --no-cache-dir -r requirements.txt \
     && pip uninstall -y setuptools wheel \
     && pip uninstall -y pip
 COPY backend/ ./backend/
 COPY benchmarks/synthetic-v2/ ./benchmarks/synthetic-v2/
 COPY --from=frontend-build /workspace/frontend/dist/ ./frontend/dist/
-RUN useradd --system --create-home --uid 10001 notebook-preflight \
+RUN addgroup -S -g 10001 notebook-preflight \
+    && adduser -S -D -H -u 10001 -G notebook-preflight notebook-preflight \
     && chown -R notebook-preflight:notebook-preflight /app
 USER 10001:10001
 EXPOSE 8000
