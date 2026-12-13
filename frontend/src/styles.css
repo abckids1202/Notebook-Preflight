@@ -307,3 +307,8 @@ body { background-color: var(--paper); background-image: none; color: var(--ink)
 .export-limit { background: var(--yellow); }
 @media (max-width: 900px) { .workspace-grid { grid-template-columns: 1fr; } .side-column { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .workspace-grid { gap: 11px; } .hero { padding-top: 0; } .hero h1 { font-size: clamp(32px, 8vw, 42px); } .stepper-item { min-height: 48px; } .step-number { display: none; } }
+
+/* Use the existing ink border color for a focus indicator that stays visible on the light palette. */
+:focus-visible { outline-color: var(--line); }
+.fixture-picker:focus-within { outline: 3px solid var(--line); outline-offset: 3px; }
+.file-drop:focus-within { outline-color: var(--line); }
