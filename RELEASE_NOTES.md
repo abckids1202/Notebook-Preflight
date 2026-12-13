@@ -15,7 +15,7 @@ Notebook Preflight is a local portfolio demonstration of a coach review workflow
 4. Set a coach disposition and add a short synthetic note.
 5. Download and inspect both JSON and print-friendly HTML reports. Confirm the report states that no notebook was executed and that the result does not prove compliance or absence of leakage.
 
-The browser E2E suite automates this workflow and reads the downloaded report contents. GitHub Actions run [#19](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49117522637) passed all five jobs, including two Playwright/Chromium E2E tests. This is automated local evidence, not user validation or a full accessibility audit.
+The browser E2E suite automates this local workflow and a separate invite-protected hosted-mode flow on loopback HTTPS. It reads downloaded report contents and checks nine screens with axe. GitHub Actions run [#22](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49119126610) passed all five jobs, including four Playwright/Chromium tests. The hosted-mode test accepts a temporary self-signed certificate and does not verify provider TLS. These are automated local checks, not user validation or a full accessibility audit.
 
 ## Included capabilities
 
