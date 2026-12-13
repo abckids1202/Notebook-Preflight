@@ -6,6 +6,24 @@
 
 This runbook is a preparation aid. It does not authorize a provider account, spending, deployment, public access, or real-file processing. Fill in provider-specific values and verify every procedure in staging before sharing invite links.
 
+## Local synthetic load check
+
+The repository includes a bounded load runner for the bundled `SYN-001` control fixture. It sends the same synthetic review request repeatedly, keeps AI opt-in disabled, does not execute notebooks, and writes only aggregate timings and status counts to stdout. Its default target is loopback; the runner rejects redirects and never prints an invite token.
+
+Start the local API in one terminal:
+
+```powershell
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Run a short local smoke check in another terminal:
+
+```powershell
+python tools/validation/run_synthetic_load.py --concurrency 1 --duration-seconds 5
+```
+
+For a longer local observation, increase duration up to 1800 seconds and concurrency up to 32. Stop the server with Ctrl+C when done. Local results describe only the tested machine, one-process setup, and SYN-001 request size; they do not establish hosted capacity or memory headroom. Do not point this runner at a hosted service unless hosting has been separately approved, a test invite is available, and the operator explicitly supplies `--allow-hosted --confirm-synthetic-only` with `NOTEBOOK_PREFLIGHT_TEST_INVITE` set in the operator's shell environment. The hosted staging gate below remains unverified.
+
 ## Before staging
 
 1. Obtain provider, region, budget, account-owner, and data-location approval. Review provider terms and age requirements with a parent/guardian.
