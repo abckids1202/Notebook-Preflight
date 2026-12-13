@@ -11,7 +11,7 @@
 - Hosted review accepts only the exact bundled synthetic fixture contents. It disables AI and arbitrary local-file review. The profile endpoint reports `official_profile_ready: false`.
 - Request bodies are bounded; review concurrency is capped per worker; responses include security headers, and API responses are marked no-store.
 - A non-root, multi-stage Dockerfile with an Alpine Python runtime, container health check, and readiness endpoint is present. The runtime image upgrades available base OS packages during build and removes pip tooling after installing runtime dependencies. Readiness fails if bundled fixture files are missing or outside the corpus.
-- GitHub Actions run #3 on commit `e661c22` passed Python tests and dependency audit, frontend tests/build and npm audit, full-history secret scanning, and the high/critical container image scan. This scoped scan does not certify the image as vulnerability-free or the service as secure.
+- GitHub Actions run #7 on commit `955295dd052d702415dae2197a9548ea118de27d` passed the backend, frontend, secrets, and container jobs after the hosted invite gate was added. The jobs include Python tests/dependency audit, frontend tests/build/npm audit, full-history secret scanning, and the high/critical container image scan. These scoped scans do not certify the image as vulnerability-free or the service as secure.
 - The UI uses same-origin API paths in builds and a Vite proxy for local development. The current colors and simplified layout are preserved.
 
 ## Open production gates
@@ -43,7 +43,7 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 - `npm audit --audit-level=high`: found 0 vulnerabilities.
 - `pip-audit -r requirements-dev.txt`: no known vulnerabilities after updating pytest to a fixed release.
 - Gitleaks full-history and working-tree scans: passed after narrowing two historical synthetic test-literal false positives to exact fingerprints; generated ignored bytecode was excluded from the source scan.
-- GitHub Actions run #3 for commit `e661c2238b04e63b196cc6776adf11346ce3c800`: all four jobs passed (backend, frontend, secrets, container). Docker build succeeded and Trivy reported no high or critical findings for the Alpine runtime image.
+- GitHub Actions run #7 for commit `955295dd052d702415dae2197a9548ea118de27d`: all four jobs passed (backend, frontend, secrets, container). Dependency and secret scans passed, frontend tests/build passed, and the Docker build and configured Trivy high/critical scan passed. This is scoped CI evidence, not an independent security certification.
 - Docker build and image scan were run in GitHub Actions; Docker is unavailable locally.
 - Cloud deployment, load test, independent security review, official-profile validation, and staging rollback: **not run**.
 

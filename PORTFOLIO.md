@@ -79,7 +79,7 @@ The repository's current checks produced on 13 December 2026:
 | `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |
 | Gitleaks | Full history and Git-visible worktree passed with two exact synthetic-test false positives allowlisted | No other secret-like values were found; this is not a security certification |
-| GitHub Actions run #3 | All four jobs passed on commit `e661c22` | Backend and frontend checks, dependency audits, full-history secret scan, and high/critical image scan passed; this is not a security certification |
+| GitHub Actions run #7 | All four jobs passed on commit `955295d` | Backend and frontend checks, dependency audits, full-history secret scan, and high/critical image scan passed; this is not a security certification |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.

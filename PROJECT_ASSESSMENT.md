@@ -25,7 +25,7 @@ Interviews and outreach were skipped by founder preference. Demand, use, buyer i
 | Planning and evidence | PRD, workflow, architecture, roadmap, privacy/security, quality plan, customer-discovery notes, public evidence register, and coding-agent constraints. |
 | Packaging and CI | Multi-stage non-root Dockerfile with Alpine runtime and `/api/ready` health check. `.github/workflows/ci.yml` runs Python/frontend checks and dependency, Gitleaks history, and high/critical Trivy scans. Python requirements use bounded ranges rather than a lockfile. |
 
-The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. The Docker and CI hardening changes are committed; GitHub Actions run #6 passed all four jobs before the current invite-gating change. The latest change is being reverified. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
+The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. The Docker and CI hardening changes are committed; GitHub Actions run #7 passed all four jobs on commit `955295dd052d702415dae2197a9548ea118de27d`, including the hosted invite-gating change. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
 
 ## Feature status
 
@@ -79,7 +79,7 @@ The architecture document now labels report preview and official source-backed p
 
 The v2 split is 20 development cases and 8 reserved holdout cases. Corpus documentation explicitly says the holdout is not blind because fixtures and evaluator were authored in the same work session. Several check types have only one case; many checks have no holdout examples. Therefore the benchmark shows conformance to authored examples only. It does not estimate real-world precision/recall or establish product utility.
 
-The automated frontend suite uses jsdom and is not a full hosted browser automation, cross-browser suite, or accessibility audit. A local HTTPS integration check exercised public probes, invite-gated profile/catalog/fixture reads, invite-required review, exact `SYN-019` review, no-execution/no-store behavior, tampered-fixture rejection, and origin rejection. It did not render the browser UI; hosted browser verification remains open. GitHub Actions run #6 passed backend, frontend, secret scan, and container scan before the current invite-gating change. No real provider was called, no notebook was run, and no real student/competition files were used.
+The automated frontend suite uses jsdom and is not a full hosted browser automation, cross-browser suite, or accessibility audit. Local browser reviews exercised the synthetic workflow and keyboard interaction, while a separate local HTTPS integration check exercised public probes, invite-gated profile/catalog/fixture reads, invite-required review, exact `SYN-019` review, no-execution/no-store behavior, tampered-fixture rejection, and origin rejection. These checks did not render the actual hosted deployment UI; hosted browser verification remains open. GitHub Actions run #7 passed backend, frontend, secret scan, and container scan on the current invite-gating commit. No real provider was called, no notebook was run, and no real student/competition files were used.
 
 ## Main risks and gaps
 
