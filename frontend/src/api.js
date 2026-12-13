@@ -1,13 +1,45 @@
-export const API_BASE = "http://127.0.0.1:8000";
+export const API_BASE = import.meta.env.VITE_API_BASE || "";
+
+const INVITE_SESSION_KEY = "notebook-preflight-invite-v1";
+
+function inviteToken() {
+  if (typeof window === "undefined") return "";
+  try {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const fromLink = params.get("invite");
+    if (fromLink) {
+      window.sessionStorage.setItem(INVITE_SESSION_KEY, fromLink);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+      return fromLink;
+    }
+    return window.sessionStorage.getItem(INVITE_SESSION_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function clearInviteToken() {
+  try {
+    window.sessionStorage.removeItem(INVITE_SESSION_KEY);
+  } catch {
+    // Storage may be unavailable in a restricted browser; the request still fails closed.
+  }
+}
 
 async function request(path, options = {}) {
+  const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers };
+  if (path === "/api/review" && options.method === "POST") {
+    const token = inviteToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers },
+    headers,
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload.detail || `Local service returned ${response.status}.`);
+    if (response.status === 401) clearInviteToken();
+    throw new Error(payload.detail || `Review service returned ${response.status}.`);
   }
   return payload;
 }

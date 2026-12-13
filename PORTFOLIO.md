@@ -8,9 +8,9 @@
 |---|---|
 | Project type | Full-stack product prototype and technical feasibility assessment |
 | Intended user | Competition coach or instructor (hypothesis; not validated) |
-| Stack | React, Vite, FastAPI, Python, pytest, Vitest |
+| Stack | React, Vite, FastAPI, Python, pytest, Vitest, Docker, GitHub Actions |
 | Data used | Synthetic fixtures only |
-| Current status | Synthetic local MVP; no real-user pilot or production deployment |
+| Current status | Synthetic local MVP with hosted invite-only demo groundwork; not deployed |
 | Evidence statement | **Technical feasibility assessed on synthetic fixtures; customer demand not validated.** |
 
 > **Portfolio honesty:** interviews and outreach were skipped by founder preference. No prospect, coach quote, user frequency, buyer, budget, product usage, or willingness-to-pay evidence is claimed. Public competition activity establishes context only. The project cannot establish that coaches have this problem or would use or pay for this product.
@@ -24,7 +24,7 @@ The prototype intentionally answers a smaller technical question: can a local to
 ## What I built
 
 - A React interface that defaults to a built-in synthetic-fixture demo, with a separate local-file mode. The latter requires a synthetic-only acknowledgement before selecting `.ipynb`/optional `.csv` files; it cannot verify their contents.
-- A FastAPI service that binds to loopback, bounds request/file sizes, loads synthetic fixture profiles, and returns structured findings.
+- A FastAPI service with a loopback-only local mode and an invite-protected hosted mode. Hosted mode accepts only exact bundled synthetic fixtures, disables AI, and exposes liveness/readiness checks; it is not deployed.
 - A Python check engine that parses notebook JSON without running cells, checks exact output properties when required evidence is supplied, and labels static code-pattern signals for coach review. CSV processing is capped at 10,000 data records; malformed or over-limit CSVs return explicit errors without partial findings.
 - HTML and JSON report downloads with limitation language and escaped markup. Reports may contain filenames, finding evidence/IDs, coach notes, and optional AI explanations; escaping does not redact sensitive text, and downloaded files are managed by the browser and operating system.
 - Added visible focus outlines, including around visually hidden file inputs, and reduced-motion support. This is a focused usability improvement, not a complete accessibility audit.
@@ -47,7 +47,7 @@ flowchart LR
     CHECK -. optional opt-in only .-> AI[Configured AI provider explains eligible heuristic signals]
 ```
 
-The deterministic flow does not require an external service, database, login, telemetry, or notebook execution. If AI is configured and selected, short pattern-redacted excerpts can leave the device for the configured provider. Redaction and the response phrase filter are best-effort, so the synthetic-only rule still applies; AI explanations are untrusted and non-authoritative.
+The deterministic local flow does not require an external service, database, login, telemetry, or notebook execution. The hosted synthetic demo processes only its bundled fixture inputs in memory. Optional AI exists only in local mode, remains off by default, and has not passed a live provider integration check.
 
 ## Key engineering and product decisions
 
@@ -69,19 +69,22 @@ Default checks are local. Optional AI is separate, off by default, and requires 
 
 ## Technical evidence
 
-The repository's current checks produced:
+The repository's current checks produced on 13 December 2026:
 
 | Check | Result | What it supports |
 |---|---:|---|
-| Python suite | 25 passed; 1 Starlette/AnyIO deprecation warning | Current unit/API tests pass in this environment |
-| Frontend suite | 8 passed across 2 files | Covers fixture workflow, local-mode guard, opt-in, CSV error, and report state serialization |
+| Python suite | 33 passed; 1 Starlette/AnyIO deprecation warning | Current unit/API tests, including hosted boundary and readiness checks, pass in this environment |
+| Frontend suite | 14 passed across 3 files | Covers fixture workflow, local-mode guard, opt-in, hosted UI behavior, API invite handling, CSV error, and report state serialization |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
-| `npm audit` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
+| `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
+| `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |
+| Gitleaks | Full history and Git-visible worktree passed with two exact synthetic-test false positives allowlisted | No other secret-like values were found; this is not a security certification |
+| CI security workflow | Configured, not yet run on GitHub | Adds Python/npm dependency audits, full-history secret scanning, and high/critical container scanning |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 
 The corpus split is 20 development cases and 8 reserved holdout cases. The corpus documentation says the holdout is not blind because the expected cases and evaluator were authored in the same work session. Some checks have only one represented example, and several check types have no holdout case. These are conformance results for synthetic scenarios, not independent accuracy estimates, real notebook performance, user outcomes, or market validation. The Python warning comes from Starlette's test client using a deprecated AnyIO alias.
 
-A desktop Chrome walkthrough on 2 December loaded `SYN-019`, ran the review, displayed the visible network signal and “Not checked” execution evidence, set the network finding to `dismissed` with a coach note, and downloaded `notebook-preflight-report (1).json` and `notebook-preflight-report (1).html` into Downloads. The new files were inspected: JSON preserved the review state, cell evidence, disposition, note, `notebook_executed: false`, and `customer_validation_evidence: false`; HTML preserved the finding, evidence, disposition, note, and no-execution statement. The earlier 30 November files retained their prior size and timestamps. This is a manual Chrome smoke check, not browser E2E coverage. The optional external provider smoke check is not claimed as verified; no provider request was made during this hardening work.
+A desktop Chrome walkthrough on 6 December loaded `SYN-019`, ran the review, set a coach disposition and note, and downloaded JSON and HTML reports. Both exports preserved the review decision and no-execution limitation. This was a local manual walkthrough, not hosted browser E2E coverage. No AI provider request was made. Docker, Python dependency audit, hosted CI scans, load testing, and accessibility review are not yet verified.
 
 ## Current feature boundary
 
@@ -96,6 +99,8 @@ A desktop Chrome walkthrough on 2 December loaded `SYN-019`, ran the review, dis
 - In-session accepted/dismissed/unresolved decisions and optional notes, included in user-requested report downloads.
 - Synthetic fixture loading, test suite, and benchmark result artifacts.
 - Optional provider integration behind configuration and per-review opt-in.
+- Hosted invite-only synthetic-demo foundation with exact-fixture enforcement, no AI, request bounds, security headers, and per-worker review concurrency limits.
+- Docker image definition, `/api/health` liveness, `/api/ready` fixture-corpus readiness, and CI checks/scans configured for release verification.
 
 ### Partial or limited
 
@@ -105,21 +110,21 @@ A desktop Chrome walkthrough on 2 December loaded `SYN-019`, ran the review, dis
 - Review decisions are transient browser state until exported; there is no saved review history or account.
 - Reports are downloadable HTML/JSON; the current UI has no report preview screen.
 - AI settings, payload filtering, and response validation have tests, but no live or controlled-network provider integration was exercised. Citation allow-list validation does not prove that an explanation is true.
-- The interface warns to use synthetic files, but does not technically reject a real notebook or CSV.
+- Local-file mode relies on a user acknowledgement and does not technically reject real files; hosted mode rejects all inputs except exact bundled fixtures.
 
 ### Not implemented
 
 - Customer interviews, outreach, coach usability testing, real-user pilot, or willingness-to-pay validation; interviews/outreach were intentionally skipped.
 - Official competition rules ingestion or any claim of event compliance.
 - Notebook execution, clean-start verification, runtime measurement, or sandboxing.
-- Multiple coach accounts, saved workspaces, persistence, collaboration, cloud storage, telemetry, or deployment.
+- Multiple coach accounts, saved workspaces, persistence, collaboration, cloud storage, telemetry, or an actual hosted deployment.
 - A report/session deletion control beyond normal browser/session handling and user management of downloaded files.
-- CI workflow, automated lint/type-check scripts, end-to-end browser automation, accessibility audit, or independent security review.
+- Hosted browser E2E, load testing, accessibility audit, and independent security/privacy review. CI scans are configured but have not yet run on GitHub.
 - A separate, independent benchmark set or statistically useful per-check accuracy estimate.
 
 ## Delivery and project-management assessment
 
-The code is split into a small frontend, backend, tests, synthetic fixtures, and planning/evidence documents. A frontend lockfile exists; Python dependencies use bounded version ranges rather than a lockfile. The project has local Git history: baseline commit `a66510d` is followed by hardening commit `17cbfde`, with branch `main` tracking `origin/main`. No CI configuration was found in the inspected project files.
+The code is split into a small frontend, backend, tests, synthetic fixtures, and planning/evidence documents. A frontend lockfile exists; Python dependencies use bounded version ranges rather than a lockfile. A GitHub Actions workflow now runs tests, builds, and configured security scans. The release changes are isolated on `codex/controlled-synthetic-release`; the working tree contains existing user frontend changes and is not yet committed.
 
 The most important next quality gate for any public demo is to keep the demo on synthetic cases and align planning claims with the actual interface. Before accepting real material, the project would need a separately authorized phase covering an official profile and source review, privacy/competition permissions, data lifecycle, threat review, and broader security/usability checks. This assessment does not authorize those activities.
 

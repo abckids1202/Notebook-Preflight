@@ -45,7 +45,13 @@ Set-Location frontend
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Stay in **Synthetic fixture demo**, choose a `SYN-###` case under **Synthetic example**, and select **Load fixture** to begin. This is the recommended portfolio walkthrough and does not render local-file controls. The separate local-file mode is for synthetic files only and requires an acknowledgement. The API intentionally accepts loopback requests only. For a built local bundle, run `npm run build` from `frontend/`, then start the API; FastAPI serves `frontend/dist` at `http://127.0.0.1:8000`.
+Open `http://127.0.0.1:5173`. Stay in **Synthetic fixture demo**, choose a `SYN-###` case under **Synthetic example**, and select **Load fixture** to begin. This is the recommended portfolio walkthrough. The separate local-file mode is for synthetic files only and requires an acknowledgement. The default local API accepts loopback requests only. For a built local bundle, run `npm run build` from `frontend/`, then start the API; FastAPI serves `frontend/dist` at `http://127.0.0.1:8000`.
+
+## Hosted synthetic-demo mode
+
+The repository now contains a provider-neutral container and a fail-closed hosted mode, but **it is not a production release**. Hosted mode requires `NOTEBOOK_PREFLIGHT_ALLOWED_HOSTS`, an HTTPS `NOTEBOOK_PREFLIGHT_PUBLIC_ORIGIN`, and a signing key of at least 32 bytes in `NOTEBOOK_PREFLIGHT_INVITE_SIGNING_KEY`. It accepts only invite-authorized reviews of exact bundled synthetic fixtures, disables AI, and hides arbitrary local-file selection. It reports `official_profile_ready: false` because no source-backed profile exists.
+
+The API uses short-lived signed bearer links (maximum 24 hours); links can be replayed until expiry, and rotating the signing key invalidates every outstanding link. `/api/health` is the liveness endpoint; `/api/ready` checks the bundled synthetic corpus. The CI workflow runs Python and npm dependency audits, secret scanning, and a high/critical container scan, but these hosted CI jobs must pass before release. The current service includes a per-process concurrency cap, but edge rate limiting, TLS/reverse-proxy configuration, an approved cloud provider, a workload capacity target, and independent security review are still required before deployment. Do not expose the container publicly or use real student/competition files. See [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
 
 ## AI configuration (optional)
 
@@ -91,7 +97,7 @@ npm test
 npm run build
 ```
 
-Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavior, explicit CSV parser errors, missing evidence, synthetic fixture expectations, local API boundaries, no-execution behavior, AI opt-in and smoke-check guard, report escaping, and the UI error path. A manual desktop Chrome walkthrough on 2 December used synthetic case `SYN-019`, ran the review, inspected the visible network signal (`needs_coach_review`) and execution evidence (`not_checked`), set the network finding to `dismissed` with a note, and exported fresh `notebook-preflight-report (1).json` and `notebook-preflight-report (1).html` files. The downloaded files were inspected for the selected disposition, note, evidence, and no-execution limitations; the older 30 November reports remain unchanged. Vitest checks that both report payloads preserve the selected decision, note, evidence, and no-execution language. Automated UI tests use jsdom, so these checks are not an automated browser E2E, accessibility audit, or cross-browser suite. See [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) for the current check catalog and limitations.
+Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavior, explicit CSV parser errors, missing evidence, synthetic fixture expectations, local and hosted API boundaries, invite-token validation, no-execution behavior, AI opt-in and smoke-check guard, report escaping, and UI error states. On 6 December, a local browser walkthrough loaded `SYN-019`, ran checks, dismissed the visible network signal with a note, and downloaded both JSON and HTML reports. The files preserved the disposition and note and stated that the notebook was not executed. This verifies the local workflow only; it is not a hosted deployment test, accessibility audit, security assessment, or cross-browser suite. See [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) and [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
 
 ## Project documents
 
@@ -103,4 +109,5 @@ Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavi
 - [`SECURITY_PRIVACY.md`](SECURITY_PRIVACY.md) — privacy, competition, and security constraints.
 - [`QUALITY_TEST_PLAN.md`](QUALITY_TEST_PLAN.md) — checks and technical quality gates.
 - [`PROJECT_ASSESSMENT.md`](PROJECT_ASSESSMENT.md) — as-built feature status, test evidence, gaps, and project risks.
+- [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md) — hosted-mode implementation status and remaining production gates.
 - [`PORTFOLIO.md`](PORTFOLIO.md) — portfolio case study, demo script, and interview-ready technical explanations.

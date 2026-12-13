@@ -13,6 +13,13 @@ vi.mock("./report.js", async (importOriginal) => ({ ...(await importOriginal()),
 
 const notebookText = JSON.stringify({ cells: [], metadata: {}, nbformat: 4, nbformat_minor: 5 });
 
+async function chooseFixture(user, caseId = "SYN-001") {
+  const search = screen.getByLabelText("Choose a synthetic example");
+  await user.clear(search);
+  await user.type(search, caseId);
+  await user.click(await screen.findByRole("option", { name: new RegExp(caseId) }));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   api.getHealth.mockResolvedValue({ ok: true, ai_configured: false });
@@ -45,12 +52,38 @@ beforeEach(() => {
 });
 
 describe("synthetic review workflow", () => {
+  it("hides local file review in the invite-only hosted synthetic demo", async () => {
+    api.getProfile.mockResolvedValueOnce({
+      profile_id: "PROFILE-SYN-001", version: "1.0.0", name: "Synthetic Practice Profile",
+      deployment_mode: "hosted", local_file_review_enabled: false,
+    });
+    render(<App />);
+    await screen.findByText("AI assistance is off");
+    expect(screen.getByText("Invite-only demo")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Local synthetic files" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fixture demo" })).toBeInTheDocument();
+  });
+
+  it("filters the fixture picker and supports keyboard selection", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("AI assistance is off");
+    const search = screen.getByRole("combobox", { name: "Choose a synthetic example" });
+    await user.type(search, "SYN-001");
+    expect(screen.getByText("1 of 1 cases")).toBeInTheDocument();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByText("SYN-001", { selector: "code" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Load fixture" })).toBeEnabled();
+  });
+
   it("loads a fixture, runs checks, records a coach decision and exports JSON", async () => {
     const user = userEvent.setup();
     render(<App />);
 
     expect(await screen.findByText("AI assistance is off")).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText("Choose a synthetic example"), "SYN-001");
+    expect(screen.getByRole("button", { name: /Review checks and notes/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Download your report/ })).toBeDisabled();
+    await chooseFixture(user);
     await user.click(screen.getByRole("button", { name: "Load fixture" }));
     expect(await screen.findByText(/SYN-001 loaded as a synthetic practice case/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Run checks/ }));
@@ -61,7 +94,9 @@ describe("synthetic review workflow", () => {
     }));
 
     await user.selectOptions(screen.getByLabelText("Coach decision for Notebook structure"), "accepted");
-    await user.type(screen.getByLabelText("Review note"), "Checked the synthetic profile");
+    await user.type(screen.getByLabelText("Review note for Notebook structure"), "Checked the synthetic profile");
+    await user.click(screen.getByRole("button", { name: /Continue to export/ }));
+    expect(await screen.findByRole("heading", { name: "Take your review with you" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Export JSON" }));
     expect(report.downloadFile).toHaveBeenCalledWith(
       "notebook-preflight-report.json", expect.any(String), "application/json",
@@ -78,6 +113,8 @@ describe("synthetic review workflow", () => {
     expect(htmlCall[1]).toContain("accepted");
     expect(htmlCall[1]).toContain("Checked the synthetic profile");
     expect(htmlCall[1]).toContain("Notebook executed: no.");
+    expect(htmlCall[1]).toContain("Local portfolio MVP");
+    expect(htmlCall[1]).toContain("@media print");
   });
 
   it("rejects unsupported local file types with an accessible error", async () => {
@@ -97,7 +134,7 @@ describe("synthetic review workflow", () => {
     render(<App />);
     await screen.findByText("AI assistance is off");
 
-    expect(screen.getByRole("button", { name: "Synthetic fixture demo" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Fixture demo" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByLabelText("Select notebook file")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Local synthetic files" }));
@@ -127,7 +164,7 @@ describe("synthetic review workflow", () => {
     await user.click(confirmation);
     finishRead(notebookText);
 
-    expect(await screen.findByText("Select a notebook")).toBeInTheDocument();
+    expect(await screen.findByText("Choose a notebook")).toBeInTheDocument();
     expect(screen.queryByText("pending.ipynb")).not.toBeInTheDocument();
   });
 
@@ -138,15 +175,43 @@ describe("synthetic review workflow", () => {
     const consent = await screen.findByLabelText(/Optional AI explanation/);
     expect(consent).not.toBeChecked();
 
-    await user.selectOptions(screen.getByLabelText("Choose a synthetic example"), "SYN-001");
+    await chooseFixture(user);
     await user.click(screen.getByRole("button", { name: "Load fixture" }));
     await user.click(screen.getByRole("button", { name: /Run checks/ }));
     expect(api.reviewSubmission).toHaveBeenLastCalledWith(expect.objectContaining({ ai_opt_in: false }));
 
-    await user.click(consent);
+    await user.click(screen.getByRole("button", { name: /Back to setup/ }));
+    const setupConsent = screen.getByLabelText(/Optional AI explanation/);
+    await user.click(setupConsent);
     expect(screen.getByText("Optional AI explanation — on for this review")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Run checks/ }));
     expect(api.reviewSubmission).toHaveBeenLastCalledWith(expect.objectContaining({ ai_opt_in: true }));
+  });
+
+  it("keeps guided navigation locked until results exist and preserves coach notes when moving between steps", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("AI assistance is off");
+
+    const findingsStep = screen.getByRole("button", { name: /Review checks and notes/ });
+    const exportStep = screen.getByRole("button", { name: /Download your report/ });
+    expect(findingsStep).toBeDisabled();
+    expect(exportStep).toBeDisabled();
+
+    await chooseFixture(user);
+    await user.click(screen.getByRole("button", { name: "Load fixture" }));
+    await user.click(screen.getByRole("button", { name: /Run checks/ }));
+    await screen.findByRole("heading", { name: "Your review" });
+    expect(findingsStep).toBeEnabled();
+    expect(exportStep).toBeEnabled();
+
+    const note = screen.getByLabelText("Review note for Notebook structure");
+    await user.type(note, "Keep this note");
+    await user.click(screen.getByRole("button", { name: /Continue to export/ }));
+    await user.click(screen.getByRole("button", { name: /Back to findings/ }));
+    expect(screen.getByLabelText("Review note for Notebook structure")).toHaveValue("Keep this note");
+    await user.click(screen.getByRole("button", { name: /Back to setup/ }));
+    expect(screen.getByRole("heading", { name: "Choose what to review" })).toBeInTheDocument();
   });
 
   it("shows a backend CSV record-limit error without rendering partial findings", async () => {
@@ -156,7 +221,7 @@ describe("synthetic review workflow", () => {
     );
     render(<App />);
     await screen.findByText("AI assistance is off");
-    await user.selectOptions(screen.getByLabelText("Choose a synthetic example"), "SYN-001");
+    await chooseFixture(user);
     await user.click(screen.getByRole("button", { name: "Load fixture" }));
     await user.click(screen.getByRole("button", { name: /Run checks/ }));
 

@@ -20,9 +20,9 @@ def test_provider_configuration_requires_complete_secure_settings(monkeypatch) -
 
 
 def test_ai_context_contains_only_redacted_eligible_findings() -> None:
-    secret = "synthetic-secret-987654"
+    secret = "demo"
     result = run_checks(
-        notebook_text='{"cells":[{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":["api_key = \'synthetic-secret-987654\'\\n","requests.get(\'https://example.test\')"]}],"metadata":{},"nbformat":4,"nbformat_minor":5}',
+        notebook_text='{"cells":[{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":["api_key = \'demo\'\\n","requests.get(\'https://example.test\')"]}],"metadata":{},"nbformat":4,"nbformat_minor":5}',
         notebook_name="synthetic.ipynb", submission_text=None, submission_name=None,
         profile=PROFILE,
     )

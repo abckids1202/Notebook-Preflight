@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import ipaddress
 import json
 import os
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,16 +20,18 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.ai_provider import AIConfig, AIProvider, OpenAICompatibleProvider, eligible_findings
 from backend.checks import PROFILE, SyntheticProfile, run_checks
+from backend.invites import InvalidInvite, verify_invite
+from backend.runtime import RuntimeSettings
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS_DIR = ROOT / "benchmarks" / "synthetic-v2"
 MAX_BODY_BYTES = 8 * 1024 * 1024
-ALLOWED_ORIGINS = [
+LOCAL_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5173", "http://localhost:5173",
     "http://127.0.0.1:8000", "http://localhost:8000",
 ]
-ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+LOCAL_ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 
 
 class BodyLimitMiddleware:
@@ -80,25 +84,18 @@ class BodyLimitMiddleware:
 
     @staticmethod
     async def _too_large(scope: Scope, receive: Receive, send: Send) -> None:
-        response = JSONResponse({"detail": "Request exceeds the local 8 MB limit."}, status_code=413)
+        response = JSONResponse({"detail": "Request exceeds the 8 MB limit."}, status_code=413)
         await response(scope, receive, send)
 
 
-class LoopbackOnlyMiddleware:
-    def __init__(self, app: ASGIApp) -> None:
+class RequestBoundaryMiddleware:
+    def __init__(self, app: ASGIApp, settings: RuntimeSettings) -> None:
         self.app = app
+        self.settings = settings
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
-            return
-        client_host = (scope.get("client") or ("", 0))[0]
-        try:
-            if not ipaddress.ip_address(client_host).is_loopback:
-                await JSONResponse({"detail": "Notebook Preflight accepts local loopback requests only."}, status_code=403)(scope, receive, send)
-                return
-        except ValueError:
-            await JSONResponse({"detail": "Notebook Preflight accepts local loopback requests only."}, status_code=403)(scope, receive, send)
             return
         host = ""
         origin = ""
@@ -107,13 +104,101 @@ class LoopbackOnlyMiddleware:
                 host = value.decode("latin-1").split(":", 1)[0].strip("[]").lower()
             elif key.lower() == b"origin":
                 origin = value.decode("latin-1")
-        if host and host not in ALLOWED_HOSTS:
-            await JSONResponse({"detail": "Unrecognized local Host header."}, status_code=403)(scope, receive, send)
+        allowed_hosts = set(self.settings.allowed_hosts) if self.settings.hosted else LOCAL_ALLOWED_HOSTS
+        allowed_origins = {self.settings.public_origin} if self.settings.hosted else set(LOCAL_ALLOWED_ORIGINS)
+        hostname = urlsplit(f"//{host}").hostname if host else ""
+        if self.settings.mode == "local":
+            client_host = (scope.get("client") or ("", 0))[0]
+            try:
+                is_loopback = ipaddress.ip_address(client_host).is_loopback
+            except ValueError:
+                is_loopback = False
+            if not is_loopback:
+                await JSONResponse({"detail": "Notebook Preflight accepts local loopback requests only."}, status_code=403)(scope, receive, send)
+                return
+        if host and (hostname or "").lower() not in allowed_hosts:
+            detail = "Unrecognized hosted Host header." if self.settings.hosted else "Unrecognized local Host header."
+            await JSONResponse({"detail": detail}, status_code=403)(scope, receive, send)
             return
-        if origin and origin not in ALLOWED_ORIGINS:
-            await JSONResponse({"detail": "Unrecognized local browser origin."}, status_code=403)(scope, receive, send)
+        if origin and origin not in allowed_origins:
+            detail = "Unrecognized hosted browser origin." if self.settings.hosted else "Unrecognized local browser origin."
+            await JSONResponse({"detail": detail}, status_code=403)(scope, receive, send)
             return
         await self.app(scope, receive, send)
+
+
+class HostedReviewAuthMiddleware:
+    def __init__(self, app: ASGIApp, settings: RuntimeSettings) -> None:
+        self.app = app
+        self.settings = settings
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if self.settings.hosted and scope.get("type") == "http" and scope.get("method") == "POST" and scope.get("path") == "/api/review":
+            authorization = next((value.decode("latin-1") for key, value in scope.get("headers", []) if key.lower() == b"authorization"), "")
+            scheme, _, token = authorization.partition(" ")
+            try:
+                if scheme.lower() != "bearer" or self.settings.invite_signing_key is None:
+                    raise InvalidInvite("Invalid or expired invitation link.")
+                verify_invite(token.strip(), self.settings.invite_signing_key)
+            except InvalidInvite:
+                await JSONResponse({"detail": "This invite link is invalid or expired. Request a new invite."}, status_code=401)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+class ReviewConcurrencyMiddleware:
+    """Bound in-flight request memory per worker; an edge limit is still required in production."""
+
+    def __init__(self, app: ASGIApp, limit: int) -> None:
+        self.app = app
+        self.semaphore = asyncio.Semaphore(limit)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope.get("type") != "http" or scope.get("path") != "/api/review" or scope.get("method") != "POST":
+            await self.app(scope, receive, send)
+            return
+        try:
+            await asyncio.wait_for(self.semaphore.acquire(), timeout=0.05)
+        except TimeoutError:
+            await JSONResponse({"detail": "Review capacity is temporarily full. Try again shortly."}, status_code=503, headers={"Retry-After": "2"})(scope, receive, send)
+            return
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            self.semaphore.release()
+
+
+class SecurityHeadersMiddleware:
+    def __init__(self, app: ASGIApp, hosted: bool) -> None:
+        self.app = app
+        self.hosted = hosted
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def secure_send(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                additions = [
+                    (b"x-content-type-options", b"nosniff"),
+                    (b"x-frame-options", b"DENY"),
+                    (b"referrer-policy", b"no-referrer"),
+                ]
+                if self.hosted:
+                    additions.extend([
+                        (b"strict-transport-security", b"max-age=31536000"),
+                        (b"content-security-policy", b"default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"),
+                    ])
+                if scope.get("path", "").startswith("/api/"):
+                    additions.append((b"cache-control", b"no-store"))
+                existing = {key.lower() for key, _ in headers}
+                headers.extend((key, value) for key, value in additions if key not in existing)
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, secure_send)
 
 
 class ReviewRequest(BaseModel):
@@ -176,30 +261,59 @@ def _fixture_files(record: dict[str, Any]) -> list[str]:
     return [path.replace("\\", "/") for path in record.get("inputs", []) if path not in excluded]
 
 
-def create_app(ai_provider: AIProvider | None = None) -> FastAPI:
+def create_app(ai_provider: AIProvider | None = None, settings: RuntimeSettings | None = None) -> FastAPI:
+    settings = settings or RuntimeSettings.from_environment()
     app = FastAPI(title="Notebook Preflight", docs_url=None, redoc_url=None, openapi_url=None)
     built_assets = ROOT / "frontend" / "dist" / "assets"
     if built_assets.is_dir():
         app.mount("/assets", StaticFiles(directory=built_assets), name="assets")
-    configured_provider: AIProvider | None = ai_provider
-    if configured_provider is None:
+    configured_provider: AIProvider | None = None if settings.hosted else ai_provider
+    if configured_provider is None and not settings.hosted:
         config = AIConfig.from_environment()
         if config is not None:
             configured_provider = OpenAICompatibleProvider(config)
     app.state.ai_provider = configured_provider
+    app.state.runtime_settings = settings
     app.add_middleware(BodyLimitMiddleware)
-    app.add_middleware(LoopbackOnlyMiddleware)
+    app.add_middleware(RequestBoundaryMiddleware, settings=settings)
+    app.add_middleware(HostedReviewAuthMiddleware, settings=settings)
+    app.add_middleware(ReviewConcurrencyMiddleware, limit=settings.max_concurrent_reviews)
+    app.add_middleware(SecurityHeadersMiddleware, hosted=settings.hosted)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=ALLOWED_ORIGINS,
+        allow_origins=[settings.public_origin] if settings.hosted else LOCAL_ALLOWED_ORIGINS,
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "Authorization"],
         allow_credentials=False,
     )
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"ok": True, "ai_configured": app.state.ai_provider is not None}
+        response = {"ok": True, "ai_configured": app.state.ai_provider is not None}
+        if settings.hosted:
+            response.update({"hosted_demo": True, "official_profile_ready": False})
+        return response
+
+    @app.get("/api/ready")
+    def ready() -> Any:
+        """Report ready only when the bundled synthetic fixture corpus is readable."""
+        try:
+            manifest = _read_manifest()
+            cases = manifest.get("cases")
+            if not isinstance(cases, list) or not cases:
+                raise ValueError("Synthetic fixture manifest contains no cases.")
+            for case in cases:
+                record, folder = _fixture_record(str(case["case_id"]))
+                for required in (folder / "notebook.ipynb", folder / "profile.json"):
+                    if not required.is_file():
+                        raise FileNotFoundError("Synthetic fixture file is missing.")
+                for relative in _fixture_files(record):
+                    candidate = (folder / relative).resolve()
+                    if CORPUS_DIR.resolve() not in candidate.parents or not candidate.is_file():
+                        raise FileNotFoundError("Synthetic fixture input is missing or outside the corpus.")
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+            return JSONResponse({"ready": False}, status_code=503)
+        return {"ready": True}
 
     @app.get("/api/profile")
     def profile() -> dict[str, Any]:
@@ -219,6 +333,9 @@ def create_app(ai_provider: AIProvider | None = None) -> FastAPI:
             "required_files": list(PROFILE.required_files),
             "internet_allowed": PROFILE.internet_allowed,
             "installation_allowed": PROFILE.installation_allowed,
+            "deployment_mode": settings.mode,
+            "local_file_review_enabled": not settings.hosted,
+            "profile_source_status": "synthetic_only",
         }
 
     @app.get("/api/fixtures")
@@ -283,13 +400,39 @@ def create_app(ai_provider: AIProvider | None = None) -> FastAPI:
     @app.post("/api/review")
     def review(payload: ReviewRequest) -> Any:
         selected_profile = PROFILE
+        fixture_record: dict[str, Any] | None = None
+        fixture_folder: Path | None = None
         if payload.fixture_case_id:
             try:
-                _, folder = _fixture_record(payload.fixture_case_id)
-                profile_data = json.loads((folder / "profile.json").read_text(encoding="utf-8"))
+                fixture_record, fixture_folder = _fixture_record(payload.fixture_case_id)
+                profile_data = json.loads((fixture_folder / "profile.json").read_text(encoding="utf-8"))
                 selected_profile = _profile_from_fixture(profile_data)
             except (ValueError, FileNotFoundError, json.JSONDecodeError):
                 return JSONResponse({"detail": "Synthetic fixture profile was not found."}, status_code=404)
+        if settings.hosted:
+            if not payload.fixture_case_id or fixture_record is None or fixture_folder is None:
+                return JSONResponse({"detail": "Hosted review is limited to the bundled synthetic fixtures until an official profile is approved."}, status_code=403)
+            expected_notebook = (fixture_folder / "notebook.ipynb").read_text(encoding="utf-8")
+            expected_files = _fixture_files(fixture_record)
+            expected_submission_name = None
+            expected_submission_text = None
+            for relative in expected_files:
+                path = (fixture_folder / relative).resolve()
+                if CORPUS_DIR.resolve() not in path.parents:
+                    continue
+                if path.suffix.lower() == ".csv" and "outputs" in path.parts:
+                    expected_submission_name = path.name
+                    expected_submission_text = path.read_text(encoding="utf-8")
+                    break
+            if (
+                payload.notebook_name != "notebook.ipynb"
+                or payload.notebook_text != expected_notebook
+                or payload.submission_name != expected_submission_name
+                or payload.submission_text != expected_submission_text
+                or payload.available_files != expected_files
+                or payload.ai_opt_in
+            ):
+                return JSONResponse({"detail": "Hosted demo reviews accept only the exact bundled synthetic fixture files."}, status_code=403)
         if payload.profile_id != selected_profile.profile_id:
             return JSONResponse({"detail": "Unsupported profile. Choose PROFILE-SYN-001."}, status_code=400)
         if len(payload.notebook_text.encode("utf-8", errors="replace")) > 2 * 1024 * 1024:

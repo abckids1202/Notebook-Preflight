@@ -6,6 +6,8 @@
 
 Notebook Preflight is a local synthetic MVP. Its deterministic baseline matched the prewritten expectations for 28 authored synthetic cases. This is fixture-conformance evidence only; the holdout was not independently authored or blind, and it does not establish general accuracy or event fit.
 
+A provider-neutral hosted synthetic-demo foundation now exists: invite-gated exact bundled fixtures, validated hosted settings, per-worker concurrency limits, security headers, a container build, and CI checks. It is not a production deployment. The service has no official profile, provider configuration, edge rate limiting, measured capacity target, or independent security review. See [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md).
+
 Customer interviews, outreach, pilots, and usability research are **skipped by founder preference**. No contact is planned. Demand, repeat use, buyer authority, and willingness to pay remain **unvalidated**. This choice is recorded as a product constraint, not an incomplete task to pursue in this roadmap.
 
 The MVP does not execute notebooks or measure clean-start success or runtime. It cannot prove event-rule compliance, safety, or absence of leakage. Those are not uncompleted promises to resolve through static scanning; they remain explicit product limits.

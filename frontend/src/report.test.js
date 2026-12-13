@@ -28,9 +28,16 @@ describe("local report export", () => {
   });
 
   it("escapes notebook content in the print-friendly HTML report", () => {
-    const html = reportHtml(reportPayload(result, "<name>.ipynb", null));
+    const html = reportHtml(reportPayload(result, "<name>.ipynb", null, {
+      "signal-1": { decision: "accepted", note: "Checked locally" },
+    }));
     expect(html).toContain("&lt;script&gt;");
     expect(html).not.toContain("<script>alert");
     expect(html).toContain("This profile is synthetic");
+    expect(html).toContain('class="masthead"');
+    expect(html).toContain('aria-label="Review findings"');
+    expect(html).toContain("@media print");
+    expect(html).toContain("Checked locally");
+    expect(html).toContain("Coach decision");
   });
 });

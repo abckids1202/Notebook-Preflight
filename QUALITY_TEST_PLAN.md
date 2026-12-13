@@ -39,6 +39,7 @@ For each check, test positive, negative, missing-input, malformed-input, and edg
 - Run the synthetic cases through the FastAPI route and compare the corresponding check status with the authored expectation.
 - Complete the browser flow: load a fixture, run checks, change a disposition and note, and export HTML and JSON.
 - Confirm each report includes evidence, synthetic profile/version, decisions, a no-execution statement, and limitations.
+- In hosted synthetic-demo mode, confirm the local-file option is hidden and the UI names the hosted, invite-only synthetic boundary.
 
 ### Security checks
 
@@ -48,6 +49,12 @@ For each check, test positive, negative, missing-input, malformed-input, and edg
 - Confirm unsupported files, oversized inputs, and CSV parser errors are rejected safely.
 - Confirm a 10,001-record CSV produces HTTP 413, an empty findings response, and a visible frontend error; blank records count toward the 10,000-data-record cap.
 - Confirm local API rejects arbitrary origins and non-loopback clients and rejects oversized requests.
+- Confirm hosted mode refuses startup without required host, HTTPS origin, and signing-key configuration.
+- Confirm missing, malformed, expired, or tampered invite tokens receive HTTP 401 before review processing; valid invites can review only an exact bundled fixture.
+- Confirm hosted mode rejects arbitrary or modified notebook/output contents, rejects an unapproved origin/host, disables AI even if AI environment variables are set, and adds security/no-store headers.
+- Confirm `/api/health` reports liveness and `/api/ready` returns 503 when required synthetic fixture inputs are unavailable.
+- Confirm review concurrency is bounded per worker and deployment gates require provider-level rate limiting; an in-process cap is not evidence of global capacity.
+- Require the CI Python/npm dependency audits, full-history secret scan, and high/critical container image scan to pass. Before hosted exposure, verify TLS and proxy behavior at the selected provider and complete an independent security review.
 - Confirm selected credential-pattern fixtures are redacted in finding evidence; verify and document report fields that are not covered by that pattern redaction.
 
 ### Usability checks
@@ -77,7 +84,8 @@ These are suggested operational rules, not established market facts:
 - Heuristic warnings must show the triggering evidence and state that they need review.
 - No false “clean execution,” “compliant,” or “no leakage” result is permitted.
 - Coach usability and repeat use cannot be assessed in the current no-contact phase.
-- Security review confirms local-only processing and no execution path before real user files are accepted.
+- Security review validates the actual approved processing boundary before any real files are accepted. The current hosted mode remains synthetic-only; no official profile or provider-level controls are configured.
+- Load testing reports a documented workload cap, latency, error rate, and memory headroom at the supported limit and at twice the declared peak.
 
 ## 6. Defect severity
 

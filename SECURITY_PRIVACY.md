@@ -22,6 +22,16 @@ MVP behavior and defaults:
 - Keep file contents in request/browser memory without a database or server file store. User-requested reports are created in the browser and may include filenames, source-derived finding evidence/IDs, coach-entered notes, and optional AI explanations. HTML escaping prevents active markup but does not redact sensitive text. The browser/OS controls the download location and retention; there is no in-app report deletion control.
 - CSV submissions are limited to 2 MB and 10,000 data records; the header is excluded and blank records count. The API rejects the first record beyond the limit with HTTP 413 and no findings.
 
+### Hosted synthetic-demo boundary
+
+The provider-neutral hosted mode is a synthetic demo, not authorization to handle real files. It requires an explicit HTTPS public origin, allowed host list, and 32-byte-or-longer server signing key; it disables AI and rejects review requests unless the caller presents a valid invite and submits the exact contents of a bundled synthetic fixture. Arbitrary file review is disabled in this mode until an official profile and all release gates are completed.
+
+Invite links are bearer credentials carried in the URL fragment, then placed in browser session storage and sent only in the review `Authorization` header. Links expire within 24 hours but can be replayed until expiry. There is no per-link revocation registry; rotate the signing key to invalidate all outstanding links. Do not log invite headers or tokens at the provider, proxy, application, or monitoring layer.
+
+The API adds a per-worker in-flight review cap, but it does not implement shared distributed rate limiting. `/api/health` reports liveness and `/api/ready` checks the bundled corpus. A selected hosting provider must enforce edge-level rate and abuse limits before any public exposure. TLS termination, trusted proxy configuration, cloud secrets, monitoring, and independent security review are not configured or verified. CI is configured for dependency, secret-history, and high/critical image scans, but those hosted checks have not yet passed. Do not treat the Dockerfile or container build as production approval.
+
+The Gitleaks ignore file contains only two exact fingerprints for historical synthetic secret-redaction test literals in the baseline commit. The current test values are low-risk demo placeholders. Do not broaden the ignore to whole test files or rules; any new finding requires review and rotation if it is a real credential.
+
 ## 2. Threat model
 
 | Asset | Threat | MVP control |
@@ -104,6 +114,14 @@ Because the founder is 16, involve a parent/guardian in paid pilots, contracts, 
 - [x] Notebook HTML/JavaScript is not rendered as active content and notebook cells are not executed.
 - [x] Selected suspected-secret patterns are redacted in finding evidence; pattern matching can miss secrets and does not redact every report field.
 - [x] Report contents, incomplete redaction, and browser/OS-managed download retention are disclosed; this does not make real-file handling safe.
+- [x] Hosted mode fails closed without host/origin/signing-key configuration, requires an invite for reviews, disables AI, and accepts only exact bundled fixtures.
+- [x] Hosted API responses include no-store and security headers; request concurrency is bounded per worker.
+- [x] Readiness endpoint checks that all bundled synthetic fixture inputs exist inside the corpus; Docker health check uses this endpoint.
+- [x] Local Python/npm dependency audits and Gitleaks source/history scans pass; two exact historical synthetic test-literal fingerprints are excluded.
+- [ ] Confirm GitHub Actions secret-history and high/critical container-image scan jobs pass on the release branch.
+- [ ] Configure provider-level TLS, trusted proxy handling, edge rate limits, and secret management before any hosted exposure.
+- [ ] Complete load testing against a documented workload model and verify resource headroom.
+- [ ] Complete independent security, privacy, and profile-source review before accepting real files.
 - [ ] Before any real artifact review, confirm exact rules, sharing permission, ownership, and qualified privacy review.
 - [ ] Privacy/data-flow documents match actual behavior.
 - [ ] Parent/guardian and qualified professional review completed before public commercial use.

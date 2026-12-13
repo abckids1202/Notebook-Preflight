@@ -17,6 +17,7 @@ function StatusIcon({ status }) {
 
 function App() {
   const [booting, setBooting] = useState(true);
+  const [activeStep, setActiveStep] = useState("setup");
   const [bootError, setBootError] = useState("");
   const [profile, setProfile] = useState(null);
   const baseProfile = useRef(null);
@@ -31,6 +32,9 @@ function App() {
   const [syntheticFilesConfirmed, setSyntheticFilesConfirmed] = useState(false);
   const [profileId, setProfileId] = useState("");
   const [sampleId, setSampleId] = useState("");
+  const [fixtureSearch, setFixtureSearch] = useState("");
+  const [fixturePickerOpen, setFixturePickerOpen] = useState(false);
+  const [activeFixtureIndex, setActiveFixtureIndex] = useState(0);
   const [fixtureCaseId, setFixtureCaseId] = useState(null);
   const [notebook, setNotebook] = useState(null);
   const [submission, setSubmission] = useState(null);
@@ -63,12 +67,17 @@ function App() {
     () => result?.findings.filter((finding) => ["issue_found", "needs_coach_review"].includes(finding.status)).length || 0,
     [result],
   );
+  const filteredFixtures = useMemo(() => {
+    const query = fixtureSearch.trim().toLocaleLowerCase();
+    return fixtures.filter((fixture) => `${fixture.case_id} ${fixture.title}`.toLocaleLowerCase().includes(query));
+  }, [fixtures, fixtureSearch]);
 
   async function readLocalFile(file, expectedExtension, setter, label) {
     const modeEpoch = modeEpochRef.current;
     setFileError("");
     setApiError("");
     setResult(null);
+    setActiveStep("setup");
     setDecisions({});
     setFixtureCaseId(null);
     setAvailableFiles(null);
@@ -106,6 +115,7 @@ function App() {
     modeEpochRef.current += 1;
     fixtureRequestRef.current += 1;
     setInputMode(nextMode);
+    setActiveStep("setup");
     setSampleId("");
     setFixtureCaseId(null);
     setNotebook(null);
@@ -127,6 +137,7 @@ function App() {
   function chooseSample(caseId) {
     fixtureRequestRef.current += 1;
     setSampleId(caseId);
+    setActiveStep("setup");
     setFixtureCaseId(null);
     setNotebook(null);
     setSubmission(null);
@@ -139,6 +150,26 @@ function App() {
     setFileError("");
     setApiError("");
     setNotice("");
+  }
+
+  function clearSample() {
+    fixtureRequestRef.current += 1;
+    setSampleId("");
+    setFixtureSearch("");
+    setFixtureCaseId(null);
+    setNotebook(null);
+    setSubmission(null);
+    setAvailableFiles(null);
+    setResult(null);
+    setDecisions({});
+    setAiConsent(false);
+    setFileError("");
+    setApiError("");
+    setNotice("");
+    if (baseProfile.current) {
+      setProfile(baseProfile.current);
+      setProfileId(baseProfile.current.profile_id);
+    }
   }
 
   async function loadSample() {
@@ -200,9 +231,10 @@ function App() {
       });
       if (payload.error) throw new Error(payload.error);
       setResult(payload);
+      setActiveStep("findings");
       setNotice(`Checks finished. ${flagCount(payload.findings)} result${flagCount(payload.findings) === 1 ? "" : "s"} need attention or human review.`);
     } catch (error) {
-      setApiError(error.message || "The local review could not be completed.");
+      setApiError(error.message || "The review could not be completed.");
     } finally {
       setRunning(false);
     }
@@ -237,6 +269,7 @@ function App() {
     return (
       <main className="boot-screen boot-error">
         <div className="brand-mark">NP</div>
+        <p className="eyebrow">Notebook Preflight</p>
         <h1>Local service unavailable</h1>
         <p>{bootError}</p>
         <p className="muted">Start the FastAPI service on 127.0.0.1:8000, then reload this page.</p>
@@ -244,160 +277,198 @@ function App() {
     );
   }
 
+  const stepItems = [
+    { id: "setup", number: "01", title: "Setup", description: "Choose synthetic inputs" },
+    { id: "findings", number: "02", title: "Findings", description: "Review checks and notes" },
+    { id: "export", number: "03", title: "Export", description: "Download your report" },
+  ];
+  const canViewResults = Boolean(result);
+  const hostedDemo = profile?.deployment_mode === "hosted";
+
   return (
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label="Notebook Preflight home">
           <span className="brand-mark">NP</span>
-          <span className="brand-copy"><strong>Notebook Preflight</strong><small>Local review workspace</small></span>
+          <span className="brand-copy"><strong>Notebook Preflight</strong><small>{hostedDemo ? "Invite-only synthetic demo" : "Local review workspace"}</small></span>
         </a>
         <div className="topbar-right">
-          <span className="local-chip"><span className="live-dot" /> Local session</span>
-          <button className="icon-button" type="button" aria-label="About this review" onClick={() => setNotice("Files are processed locally by default. If AI is configured and you opt in, short redacted signal excerpts go to that provider. Notebook cells are never executed, and the app does not persist files.")}>i</button>
+          <span className="local-chip"><span className="live-dot" /> {hostedDemo ? "Invite-only demo" : "Local session"}</span>
+          <button className="icon-button" type="button" aria-label="About this review" onClick={() => setNotice(hostedDemo ? "This hosted demo accepts only the exact bundled synthetic fixtures. Reviews are processed in memory. AI is disabled, and notebook cells are never executed." : "Files are processed locally by default. If AI is configured and you opt in, short redacted signal excerpts go to that provider. Notebook cells are never executed, and the app does not persist files.")}>i</button>
         </div>
       </header>
 
       <main id="top" className="page-wrap">
-        <section className="hero">
+        <section className="hero" aria-labelledby="page-title">
           <div className="hero-copy">
-            <p className="eyebrow"><span className="sparkle">✦</span> Pre-submission review</p>
-            <h1>Catch the checkable<br className="desktop-break" /> details before sign-off.</h1>
-            <p className="hero-subtitle">Review notebook structure and a supplied output against one synthetic practice profile. Every result shows its evidence and its limits.</p>
+            <h1 id="page-title">A clearer last look before sign-off.</h1>
+            <p className="hero-subtitle">Check a synthetic notebook and submission.</p>
           </div>
-          <div className="hero-stamp"><span className="stamp-icon">⌁</span><span>Practice mode<br /><b>synthetic only</b></span></div>
         </section>
 
         <div className="safety-banner" role="note">
-          <span className="safety-icon">!</span>
-          <p><strong>This is a review aid, not a verdict.</strong> Use synthetic files only in this MVP. Do not use real student or active competition material. It does not prove safety, rule compliance, clean execution, or absence of leakage. Notebook code is read as text and is never run.</p>
+          <p><strong>Synthetic files only.</strong> Not an official verdict. Notebooks are never executed; a clean check does not prove safety, compliance, successful execution, or absence of leakage.</p>
         </div>
 
-        <div className="workspace-grid">
-          <section className="review-panel panel" aria-labelledby="review-title">
-            <div className="panel-heading">
-              <div><p className="step-label">01 <span>·</span> Configure review</p><h2 id="review-title">Choose a review mode</h2></div>
-              <span className="required-note">Synthetic only</span>
-            </div>
-
-            <div className="mode-switch" role="group" aria-label="Review mode">
-              <button type="button" aria-pressed={inputMode === "demo"} disabled={running} onClick={() => changeInputMode("demo")}>Synthetic fixture demo</button>
-              <button type="button" aria-pressed={inputMode === "local"} disabled={running} onClick={() => changeInputMode("local")}>Local synthetic files</button>
-            </div>
-
-            <form onSubmit={runChecks}>
-              {inputMode === "demo" ? (
-                <section className="input-mode" aria-labelledby="demo-mode-title">
-                  <h3 id="demo-mode-title">Built-in synthetic demo</h3>
-                  <p>Start here for a portfolio walkthrough. It uses only a bundled <code>SYN-###</code> fixture and never opens a file picker.</p>
-                  <label className="field-label" htmlFor="fixture-select">Synthetic example</label>
-                  <div className="sample-controls">
-                    <select id="fixture-select" aria-label="Choose a synthetic example" value={sampleId} disabled={running} onChange={(event) => chooseSample(event.target.value)}>
-                      <option value="">Choose case…</option>
-                      {fixtures.map((sample) => <option key={sample.case_id} value={sample.case_id}>{sample.case_id} · {sample.title}</option>)}
-                    </select>
-                    <button type="button" className="secondary-button" onClick={loadSample} disabled={!sampleId || running}>Load fixture</button>
-                  </div>
-                  {fixtureCaseId && <div className="inline-notice" role="status">{fixtureCaseId} is loaded from the synthetic corpus. Expected labels are hidden during review.</div>}
-                </section>
-              ) : (
-                <section className="input-mode" aria-labelledby="local-mode-title">
-                  <h3 id="local-mode-title">Separate local-file review</h3>
-                  <div className="local-file-warning" role="note"><strong>Synthetic files only.</strong> Do not select real student, personal, licensed, or active competition material. This confirmation is an instruction, not a technical way to verify file contents.</div>
-                  <label className="synthetic-confirm">
-                    <input type="checkbox" checked={syntheticFilesConfirmed} disabled={running} onChange={(event) => {
-                      const confirmed = event.target.checked;
-                      modeEpochRef.current += 1;
-                      setSyntheticFilesConfirmed(confirmed);
-                      if (!confirmed) {
-                        if (notebookInputRef.current) notebookInputRef.current.value = "";
-                        if (submissionInputRef.current) submissionInputRef.current.value = "";
-                        setNotebook(null);
-                        setSubmission(null);
-                        setAvailableFiles(null);
-                        setResult(null);
-                        setDecisions({});
-                        setAiConsent(false);
-                      }
-                    }} />
-                    <span>I confirm every file I select here is synthetic and contains no personal or restricted data.</span>
-                  </label>
-                  <div className="divider"><span>Local notebook</span></div>
-                  <label className={`file-drop ${notebook ? "file-ready" : ""} ${!syntheticFilesConfirmed ? "file-disabled" : ""}`} htmlFor="notebook-file">
-                    <input ref={notebookInputRef} id="notebook-file" aria-label="Select notebook file" type="file" accept=".ipynb,application/json" disabled={!syntheticFilesConfirmed || running} onChange={(event) => readLocalFile(event.target.files?.[0], ".ipynb", setNotebook, "Notebook")} />
-                    <span className="file-icon">{notebook ? "✓" : "↥"}</span>
-                    <span className="file-copy"><strong>{notebook ? notebook.name : "Select a notebook"}</strong><small>{notebook ? "Ready for local structural and static checks" : "Choose one .ipynb file · up to 2 MB"}</small></span>
-                    <span className="browse-label">Browse</span>
-                  </label>
-                  <label className={`file-drop file-drop-small ${submission ? "file-ready" : ""} ${!syntheticFilesConfirmed ? "file-disabled" : ""}`} htmlFor="submission-file">
-                    <input ref={submissionInputRef} id="submission-file" aria-label="Select submission CSV" type="file" accept=".csv,text/csv" disabled={!syntheticFilesConfirmed || running} onChange={(event) => readLocalFile(event.target.files?.[0], ".csv", setSubmission, "Submission CSV")} />
-                    <span className="file-icon file-icon-muted">{submission ? "✓" : "+"}</span>
-                    <span className="file-copy"><strong>{submission ? submission.name : "Add a submission CSV"}</strong><small>{submission ? "Selected for exact schema, row and ID checks" : "Optional · up to 2 MB"}</small></span>
-                    <span className="browse-label browse-muted">{submission ? "Change" : "Optional"}</span>
-                  </label>
-                </section>
-              )}
-
-              {notice && <div className="inline-notice" role="status">{notice}</div>}
-              {fileError && <div className="form-error" role="alert">{fileError}</div>}
-              {apiError && <div className="form-error" role="alert">{apiError}</div>}
-
-              {health?.ai_configured ? (
-                <label className="consent-row">
-                  <input type="checkbox" checked={aiConsent} disabled={running} onChange={(event) => setAiConsent(event.target.checked)} />
-                  <span><strong>Optional AI explanation — {aiConsent ? "on" : "off"} for this review</strong><small>Only checked after you opt in. Up to five redacted excerpts from heuristic findings are sent to the configured provider. They can contain sensitive text; never enable this for real material.</small></span>
-                </label>
-              ) : (
-                <div className="ai-disabled"><span className="ai-spark">✦</span><span><strong>AI assistance is off</strong><small>No provider is configured. Deterministic checks work without AI.</small></span></div>
-              )}
-
-              <button className="primary-button" type="submit" disabled={!notebook || !profileId || running || (inputMode === "demo" && !fixtureCaseId) || (inputMode === "local" && !syntheticFilesConfirmed)}>
-                {running ? <><span className="button-spinner" /> Checking locally…</> : <>Run checks <span aria-hidden="true">→</span></>}
+        <nav className="stepper" aria-label="Review steps">
+          {stepItems.map((step, index) => {
+            const isCurrent = activeStep === step.id;
+            const isComplete = step.id === "setup" ? Boolean(notebook) : step.id === "findings" ? canViewResults : false;
+            const disabled = step.id !== "setup" && !canViewResults;
+            return (
+              <button
+                className={`stepper-item ${isCurrent ? "is-current" : ""} ${isComplete ? "is-complete" : ""}`}
+                type="button"
+                key={step.id}
+                aria-current={isCurrent ? "step" : undefined}
+                disabled={disabled}
+                onClick={() => setActiveStep(step.id)}
+              >
+                <span className="step-number">{isComplete && !isCurrent ? "✓" : step.number}</span>
+                <span className="step-copy"><strong>{step.title}</strong><small>{step.description}</small></span>
+                {index < stepItems.length - 1 && <span className="step-connector" aria-hidden="true" />}
               </button>
-              <p className="form-footnote"><span>◉</span> Files are not persisted. AI excerpts are sent only after explicit per-review opt-in.</p>
-            </form>
-          </section>
+            );
+          })}
+        </nav>
 
-          <aside className="side-column">
-            <section className="panel profile-card" aria-labelledby="profile-card-title">
-              <div className="side-heading"><span className="side-icon">⌘</span><span className="side-kicker">Selected profile</span></div>
-              <h2 id="profile-card-title">{profile?.name || "Synthetic Practice Profile"}</h2>
-              <p>{profile?.source_note}</p>
-              <div className="profile-facts">
-                <div><span>Profile ID</span><strong>{profile?.profile_id || "PROFILE-SYN-001"}</strong></div>
-                <div><span>Version</span><strong>{profile?.version || "1.0.0"}</strong></div>
-                <div><span>Expected output</span><strong>{profile?.expected_output_filename || "submission.csv"}</strong></div>
-                <div><span>Required columns</span><strong>{profile?.schema_defined === false ? "Not specified" : profile?.required_columns?.join(", ") || "Not specified"}</strong></div>
-                <div><span>Expected rows</span><strong>{profile?.expected_row_count ?? "Not specified"}</strong></div>
-                <div><span>Profile date</span><strong>{profile?.last_reviewed || "Synthetic fixture"}</strong></div>
-                <div><span>Required files</span><strong>{profile?.required_files?.join(", ") || "None specified"}</strong></div>
-                <div><span>Working directory</span><strong>{profile?.working_directory ?? "Not specified"}</strong></div>
+        {notice && <div className="global-notice" role="status">{notice}</div>}
+
+        {activeStep === "setup" && (
+          <div className="workspace-grid">
+            <section className="review-panel panel" aria-labelledby="review-title">
+              <div className="panel-heading">
+                <div><p className="step-label">STEP 01 <span>·</span> SETUP</p><h2 id="review-title">Choose what to review</h2><p className="panel-intro">Choose an input, then run checks.</p></div>
+                <span className="required-note">Synthetic only</span>
               </div>
-              <div className="profile-rule"><span className="rule-dot" /><span>{profile?.internet_allowed === null ? "Internet rule not specified" : profile?.internet_allowed ? "Internet allowed in this synthetic profile" : "Internet disabled in this synthetic profile"}</span></div>
-              <div className="profile-rule"><span className="rule-dot" /><span>{profile?.installation_allowed === null ? "Package-installation rule not specified" : profile?.installation_allowed ? "Package installation allowed in this synthetic profile" : "Package installation disabled in this synthetic profile"}</span></div>
-              <div className="profile-rule"><span className="rule-dot" /><span>Notebook execution is not checked or performed</span></div>
+
+              <div className="mode-switch" role="group" aria-label="Review mode">
+                <button type="button" aria-pressed={inputMode === "demo"} disabled={running} onClick={() => changeInputMode("demo")}>Fixture demo</button>
+                {profile?.local_file_review_enabled !== false && <button type="button" aria-pressed={inputMode === "local"} disabled={running} onClick={() => changeInputMode("local")}>Local synthetic files</button>}
+              </div>
+
+              <form onSubmit={runChecks}>
+                {inputMode === "demo" ? (
+                  <section className="input-mode" aria-labelledby="demo-mode-title">
+                    <div className="section-heading"><div><h3 id="demo-mode-title">Choose a practice case</h3></div></div>
+                    <label className="field-label" htmlFor="fixture-search">Synthetic example</label>
+                    <div className="sample-controls">
+                      <div className={`fixture-picker ${fixturePickerOpen ? "is-open" : ""}`}>
+                        <div className="fixture-search-wrap">
+                          <span className="search-mark" aria-hidden="true">⌕</span>
+                          <input id="fixture-search" role="combobox" aria-label="Choose a synthetic example" aria-autocomplete="list" aria-expanded={fixturePickerOpen} aria-controls="fixture-options" aria-activedescendant={fixturePickerOpen && filteredFixtures[activeFixtureIndex] ? `fixture-option-${filteredFixtures[activeFixtureIndex].case_id}` : undefined} placeholder="Search by case ID or condition…" value={fixtureSearch} disabled={running} onFocus={() => setFixturePickerOpen(true)} onChange={(event) => { setFixtureSearch(event.target.value); setActiveFixtureIndex(0); setFixturePickerOpen(true); }} onKeyDown={(event) => {
+                            if (event.key === "ArrowDown") { event.preventDefault(); setFixturePickerOpen(true); setActiveFixtureIndex((index) => Math.min(index + 1, filteredFixtures.length - 1)); }
+                            else if (event.key === "ArrowUp") { event.preventDefault(); setActiveFixtureIndex((index) => Math.max(index - 1, 0)); }
+                            else if (event.key === "Enter" && fixturePickerOpen && filteredFixtures[activeFixtureIndex]) { event.preventDefault(); chooseSample(filteredFixtures[activeFixtureIndex].case_id); setFixturePickerOpen(false); setFixtureSearch(""); }
+                            else if (event.key === "Escape") setFixturePickerOpen(false);
+                            else if (event.key === "Home" && fixturePickerOpen) { event.preventDefault(); setActiveFixtureIndex(0); }
+                            else if (event.key === "End" && fixturePickerOpen) { event.preventDefault(); setActiveFixtureIndex(Math.max(filteredFixtures.length - 1, 0)); }
+                          }} />
+                          <button className="picker-toggle" type="button" aria-label={fixturePickerOpen ? "Close fixture list" : "Open fixture list"} onClick={() => setFixturePickerOpen((open) => !open)}>{fixturePickerOpen ? "−" : "+"}</button>
+                        </div>
+                        {fixturePickerOpen && <div className="fixture-options" id="fixture-options" role="listbox" aria-label="Synthetic fixtures">
+                          {filteredFixtures.length ? filteredFixtures.map((sample, index) => <button id={`fixture-option-${sample.case_id}`} className={`fixture-option ${sample.case_id === sampleId ? "is-selected" : ""} ${index === activeFixtureIndex ? "is-active" : ""}`} type="button" role="option" aria-selected={sample.case_id === sampleId} key={sample.case_id} onMouseEnter={() => setActiveFixtureIndex(index)} onClick={() => { chooseSample(sample.case_id); setFixturePickerOpen(false); setFixtureSearch(""); }}><span className="fixture-id">{sample.case_id}</span><span className="fixture-name">{sample.title}</span><span className="fixture-option-mark" aria-hidden="true">{sample.case_id === sampleId ? "Selected" : "Open"}</span></button>) : <p className="fixture-empty">No fixtures match that search.</p>}
+                        </div>}
+                        <div className="fixture-picker-foot"><span>{filteredFixtures.length} of {fixtures.length} cases</span><span>Search ID or condition</span></div>
+                      </div>
+                      <button type="button" className="secondary-button" onClick={loadSample} disabled={!sampleId || running}>Load fixture</button>
+                    </div>
+                    {sampleId && <div className="picked-fixture"><span>Selected case</span><code>{sampleId}</code><button type="button" onClick={clearSample} disabled={running}>Clear</button></div>}
+                    {fixtureCaseId && <div className="inline-notice" role="status"><span className="notice-check" aria-hidden="true">✓</span>{fixtureCaseId} loaded. Expected labels are hidden during review.</div>}
+                    {!fixtureCaseId && <p className="field-help">The fixture demo uses only files bundled with this app.</p>}
+                  </section>
+                ) : (
+                  <section className="input-mode local-input-mode" aria-labelledby="local-mode-title">
+                    <div className="section-heading"><span className="section-index">B</span><div><h3 id="local-mode-title">Separate local-file review</h3><p>Select only synthetic practice files that you are allowed to use.</p></div></div>
+                    <div className="local-file-warning" role="note"><strong>Synthetic files only.</strong> Do not select real student, personal, licensed, or active competition material. Confirmation cannot verify file contents.</div>
+                    <label className="synthetic-confirm">
+                      <input type="checkbox" checked={syntheticFilesConfirmed} disabled={running} onChange={(event) => {
+                        const confirmed = event.target.checked;
+                        modeEpochRef.current += 1;
+                        setSyntheticFilesConfirmed(confirmed);
+                        if (!confirmed) {
+                          if (notebookInputRef.current) notebookInputRef.current.value = "";
+                          if (submissionInputRef.current) submissionInputRef.current.value = "";
+                          setNotebook(null);
+                          setSubmission(null);
+                          setAvailableFiles(null);
+                          setResult(null);
+                          setActiveStep("setup");
+                          setDecisions({});
+                          setAiConsent(false);
+                        }
+                      }} />
+                      <span>I confirm every file I select here is synthetic and contains no personal or restricted data.</span>
+                    </label>
+                    <div className="divider"><span>Notebook file</span><small>Required</small></div>
+                    <label className={`file-drop ${notebook ? "file-ready" : ""} ${!syntheticFilesConfirmed ? "file-disabled" : ""}`} htmlFor="notebook-file">
+                      <input ref={notebookInputRef} id="notebook-file" aria-label="Select notebook file" type="file" accept=".ipynb,application/json" disabled={!syntheticFilesConfirmed || running} onChange={(event) => readLocalFile(event.target.files?.[0], ".ipynb", setNotebook, "Notebook")} />
+                      <span className="file-icon" aria-hidden="true">{notebook ? "✓" : "↥"}</span>
+                      <span className="file-copy"><strong>{notebook ? notebook.name : "Choose a notebook"}</strong><small>{notebook ? "Ready for local structural and static checks" : "One .ipynb file · up to 2 MB"}</small></span>
+                      <span className="browse-label">{notebook ? "Change" : "Browse"}</span>
+                    </label>
+                    <div className="divider"><span>Submission CSV</span><small>Optional</small></div>
+                    <label className={`file-drop file-drop-small ${submission ? "file-ready" : ""} ${!syntheticFilesConfirmed ? "file-disabled" : ""}`} htmlFor="submission-file">
+                      <input ref={submissionInputRef} id="submission-file" aria-label="Select submission CSV" type="file" accept=".csv,text/csv" disabled={!syntheticFilesConfirmed || running} onChange={(event) => readLocalFile(event.target.files?.[0], ".csv", setSubmission, "Submission CSV")} />
+                      <span className="file-icon file-icon-muted" aria-hidden="true">{submission ? "✓" : "+"}</span>
+                      <span className="file-copy"><strong>{submission ? submission.name : "Add a submission CSV"}</strong><small>{submission ? "Selected for exact schema, row, and ID checks" : "Optional · up to 2 MB"}</small></span>
+                      <span className="browse-label browse-muted">{submission ? "Change" : "Optional"}</span>
+                    </label>
+                  </section>
+                )}
+
+                {fileError && <div className="form-error" role="alert">{fileError}</div>}
+                {apiError && <div className="form-error" role="alert">{apiError}</div>}
+
+                {health?.ai_configured ? (
+                  <label className="consent-row">
+                    <input type="checkbox" checked={aiConsent} disabled={running} onChange={(event) => setAiConsent(event.target.checked)} />
+                    <span><strong>Optional AI explanation — {aiConsent ? "on" : "off"} for this review</strong><small>Only checked after you opt in. Up to five pattern-redacted excerpts from heuristic findings may go to the configured provider. They can contain sensitive text; never enable this for real material.</small></span>
+                  </label>
+                ) : (
+                  <div className="ai-disabled"><span className="ai-spark" aria-hidden="true">✳</span><span><strong>AI assistance is off</strong><small>No provider is configured. Deterministic checks work without AI.</small></span></div>
+                )}
+
+                <div className="setup-actions">
+                  <button className="primary-button" type="submit" disabled={!notebook || !profileId || running || (inputMode === "demo" && !fixtureCaseId) || (inputMode === "local" && !syntheticFilesConfirmed)}>
+                    {running ? <><span className="button-spinner" /> Checking…</> : <>Run checks <span aria-hidden="true">→</span></>}
+                  </button>
+                  <p className="form-footnote">Files are not persisted by the app. Notebook cells are never executed.</p>
+                </div>
+              </form>
             </section>
 
-            <section className="panel check-list-panel" aria-labelledby="checks-title">
-              <div className="side-heading"><span className="side-icon icon-teal">✓</span><span className="side-kicker">What is checked</span></div>
-              <h2 id="checks-title">Exact checks, careful signals</h2>
-              <ul className="check-list">
-                <li><span className="check-exact">✓</span><span><b>Exact</b><small>Notebook structure, CSV columns, row count, supplied IDs</small></span></li>
-                <li><span className="check-review">?</span><span><b>Review signals</b><small>Install or network commands, local paths, secret-like text, alignment patterns</small></span></li>
-                <li><span className="check-neutral">–</span><span><b>Not checked</b><small>Anything requiring missing rules, files, or execution evidence</small></span></li>
-              </ul>
-              <div className="tiny-limit">A clean result means only that a specific check found no issue in the supplied evidence.</div>
-            </section>
-          </aside>
-        </div>
+            <aside className="side-column">
+              <section className="summary-card" aria-label="Review profile"><span>Using</span><strong>{profile?.name || "Synthetic Practice Profile"}</strong><small>Synthetic profile</small></section>
+              <details className="detail-disclosure">
+                <summary>Profile details</summary>
+                <div className="profile-facts">
+                  <div><span>Profile ID</span><strong>{profile?.profile_id || "PROFILE-SYN-001"}</strong></div>
+                  <div><span>Version</span><strong>{profile?.version || "1.0.0"}</strong></div>
+                  <div><span>Expected output</span><strong>{profile?.expected_output_filename || "submission.csv"}</strong></div>
+                  <div><span>Required columns</span><strong>{profile?.schema_defined === false ? "Not specified" : profile?.required_columns?.join(", ") || "Not specified"}</strong></div>
+                  <div><span>Expected rows</span><strong>{profile?.expected_row_count ?? "Not specified"}</strong></div>
+                  <div><span>Profile date</span><strong>{profile?.last_reviewed || "Synthetic fixture"}</strong></div>
+                  <div><span>Required files</span><strong>{profile?.required_files?.join(", ") || "None specified"}</strong></div>
+                  <div><span>Working directory</span><strong>{profile?.working_directory ?? "Not specified"}</strong></div>
+                </div>
+                <div className="profile-rule"><span className="rule-dot" /><span>{profile?.internet_allowed === null ? "Internet rule not specified" : profile?.internet_allowed ? "Internet allowed in this synthetic profile" : "Internet disabled in this synthetic profile"}</span></div>
+                <div className="profile-rule"><span className="rule-dot" /><span>{profile?.installation_allowed === null ? "Package-installation rule not specified" : profile?.installation_allowed ? "Package installation allowed in this synthetic profile" : "Package installation disabled in this synthetic profile"}</span></div>
+                <div className="profile-rule"><span className="rule-dot" /><span>Notebook execution is not checked or performed</span></div>
+              </details>
+              <details className="detail-disclosure"><summary>Checks included</summary><p>Notebook structure, required files, submission name and CSV schema, row count, supplied IDs, and static review signals.</p><p>Missing evidence stays “not checked.” Static signals need coach review.</p></details>
+            </aside>
+          </div>
+        )}
 
-        {result && (
+        {activeStep === "findings" && result && (
           <section className="results-section" aria-labelledby="results-title" aria-live="polite">
-            <div className="results-heading">
-              <div><p className="step-label">02 <span>·</span> Review results</p><h2 id="results-title">Your review</h2><p className="results-summary">{flaggedCount ? `${flaggedCount} result${flaggedCount === 1 ? "" : "s"} need attention or coach review.` : "Review each check result and its limitation."} No overall readiness score is calculated.</p></div>
-              <div className="export-actions"><button className="secondary-button" type="button" onClick={() => exportReport("json")}>Export JSON</button><button className="primary-button export-html" type="button" onClick={() => exportReport("html")}>Print-friendly report <span>↗</span></button></div>
+            <div className="stage-heading">
+              <div><p className="step-label">STEP 02 <span>·</span> FINDINGS</p><h2 id="results-title">Your review</h2><p className="stage-intro">{flaggedCount ? `${flaggedCount} result${flaggedCount === 1 ? " needs" : "s need"} attention or coach review.` : "Review each check result and its limitation."} No overall readiness score is calculated.</p></div>
+              <div className="stage-actions"><button className="quiet-button" type="button" onClick={() => setActiveStep("setup")}>← Back to setup</button><span className="result-count">{result.findings.length} checks</span></div>
             </div>
-            {result.notebook_executed === false && <div className="execution-note"><span>○</span> Notebook cells were read as data only. The app did not execute them.</div>}
-            {result.ai_status === "added" && <div className="ai-result-note"><span>✦</span> AI provided optional explanations for existing signals. These suggestions do not change check statuses.</div>}
+            {result.notebook_executed === false && <div className="execution-note"><span aria-hidden="true">○</span> Notebook cells were read as data only. The app did not execute them.</div>}
+            {result.ai_status === "added" && <div className="ai-result-note"><span aria-hidden="true">✳</span> AI provided optional explanations for existing signals. These suggestions do not change check statuses.</div>}
             {result.ai_status === "not_configured" && <div className="ai-result-note">AI was requested, but no provider is configured. No external request was made.</div>}
             {result.ai_status === "no_eligible_findings" && <div className="ai-result-note">There were no existing review signals for AI to explain. No external request was made.</div>}
             {result.ai_status === "unavailable" && <div className="ai-result-note">The configured AI provider did not return a usable explanation. Deterministic results are unchanged.</div>}
@@ -430,10 +501,41 @@ function App() {
               ))}
             </div>
             <div className="results-footer">Results describe only the supplied files and synthetic profile. They are not evidence of customer demand or official competition requirements.</div>
+            <div className="stage-bottom-actions"><button className="primary-button" type="button" onClick={() => setActiveStep("export")}>Continue to export <span aria-hidden="true">→</span></button></div>
           </section>
         )}
 
-        <footer className="footer"><span>Notebook Preflight <b>·</b> synthetic MVP</span><span>Local checks by default <b>·</b> AI by opt-in <b>·</b> no notebook execution <b>·</b> demand unvalidated</span></footer>
+        {activeStep === "export" && result && (
+          <section className="export-stage" aria-labelledby="export-title">
+            <div className="stage-heading">
+              <div><p className="step-label">STEP 03 <span>·</span> EXPORT</p><h2 id="export-title">Take your review with you</h2><p className="stage-intro">Choose a format when you are ready. A file is created only after you select an export.</p></div>
+              <button className="quiet-button" type="button" onClick={() => setActiveStep("findings")}>← Back to findings</button>
+            </div>
+            <div className="export-layout">
+              <div className="export-card panel">
+                <p className="export-overline">YOUR REPORT</p>
+                <h3>Evidence, decisions, and limitations</h3>
+                <p>The report includes the findings from this review, their evidence and limitations, and any coach decisions and notes you recorded.</p>
+                <div className="export-file-list">
+                  <div><span className="file-type">JSON</span><span><strong>Structured report</strong><small>For data inspection and technical review.</small></span></div>
+                  <div><span className="file-type file-type-html">HTML</span><span><strong>Print-friendly report</strong><small>For reading or printing from a browser.</small></span></div>
+                </div>
+                <div className="export-actions">
+                  <button className="secondary-button" type="button" onClick={() => exportReport("json")}>Export JSON</button>
+                  <button className="primary-button export-html" type="button" onClick={() => exportReport("html")}>Print-friendly report <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+              <aside className="export-limit panel" aria-label="Report limitations">
+                <span className="limit-mark" aria-hidden="true">!</span>
+                <h3>Keep the limits attached</h3>
+                <p>This is a synthetic practice review, not an official competition verdict. Notebook cells were not executed. A clean check does not prove safety, compliance, successful execution, or absence of leakage.</p>
+                <small>Reports may contain filenames, source-derived evidence, and your notes. Save and share them only when appropriate.</small>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        <footer className="footer"><span>Notebook Preflight <b>·</b> {hostedDemo ? "invite-only hosted demo" : "local portfolio MVP"}</span><span>Synthetic fixtures <b>·</b> no notebook execution <b>·</b> demand unvalidated</span></footer>
       </main>
     </div>
   );

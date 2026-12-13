@@ -1,0 +1,47 @@
+# Deployment Readiness
+
+**Status reviewed:** 13 December 2026
+**Decision:** Not ready for real-file production use or public deployment. A provider-neutral hosted synthetic-demo foundation exists, but required profile, provider, scale, and independent-review gates are open.
+
+## Implemented foundations
+
+- Local mode remains the default and stays loopback-only.
+- Hosted mode fails to start without an HTTPS public origin, an allowed-host list, and a signing key of at least 32 bytes.
+- Hosted review requests require an HMAC-signed bearer invite with a maximum 24-hour lifetime. The front end reads the invite from the URL fragment, moves it to session storage, and sends it only on review requests.
+- Hosted review accepts only the exact bundled synthetic fixture contents. It disables AI and arbitrary local-file review. The profile endpoint reports `official_profile_ready: false`.
+- Request bodies are bounded; review concurrency is capped per worker; responses include security headers, and API responses are marked no-store.
+- A non-root, multi-stage Dockerfile, container health check, and readiness endpoint are present. Readiness fails if bundled fixture files are missing or outside the corpus.
+- CI is configured to run Python and frontend tests/builds, Python and npm dependency audits, a full-history secret scan, and a high/critical container image scan. These new CI scans have not yet run on GitHub.
+- The UI uses same-origin API paths in builds and a Vite proxy for local development. The current colors and simplified layout are preserved.
+
+## Open production gates
+
+1. **Authoritative profile:** select one competition or assessment only when its official source establishes the relevant notebook/submission requirements. Record the source, cited clauses, review date, uncertainty, and permission to process relevant artifacts. Until then, keep hosted operation synthetic-only.
+2. **Hosting and network boundary:** select and approve a provider and region. Configure TLS termination, trusted proxy behavior, host/origin policy, edge-level abuse and rate limits, secret management, and a deployment path. The current container does not configure any cloud provider.
+3. **Capacity and reliability:** create a workload model using the declared maximum file, cell, row, and request sizes. Set the initial concurrency cap from that model, then test at twice the declared peak for 30 minutes. Require p95 review latency under 5 seconds at the supported limit, under 10 seconds at 2× load, fewer than 1% unexpected server errors, and at least 30% memory headroom. Report the test environment and measured limits; do not claim unbounded scale.
+4. **Security and privacy review:** complete dependency and image scans, secret scanning, API and browser security tests, and an independent professional review. Resolve all critical and high findings before real-file access. Verify that no notebook, CSV, report, invite, or note content enters logs, analytics, crash reports, persistent storage, or backups. Document the residual risks of bearer links, in-memory processing, provider logs, and TLS termination.
+5. **Feature and usability verification:** validate the complete browser workflow against the source-backed profile, including malformed and oversized inputs, exact checks, abstentions, coach dispositions, and both report exports. Complete keyboard, responsive, screen-reader, and contrast review with no blocking issues. Since interviews and usability research remain skipped, label this as internal accessibility/usability review, not user validation.
+6. **Operations:** add deploy/rollback instructions, configuration validation, health/readiness behavior, content-free monitoring, alert thresholds, incident response, retention statements, and a release checklist. Test failure and rollback in staging before any controlled production release.
+
+## API and access behavior
+
+The existing review endpoint remains the processing interface. In hosted mode it requires `Authorization: Bearer <invite>` and accepts only a bundled fixture whose notebook, output, profile, and file inventory exactly match the server copy. The profile response exposes deployment mode and whether local-file review is enabled. `/api/health` reports service liveness and hosted-demo status; `/api/ready` checks that the synthetic corpus is readable. Neither endpoint reports an official profile as ready.
+
+Invite links are bearer credentials and can be replayed until expiry. There is no per-link revocation registry; rotating the signing key invalidates all outstanding invites. The in-process concurrency limit is per worker and is not a substitute for provider-level rate limiting or a tested multi-instance capacity policy.
+
+## Verification record
+
+- Python suite: 33 passed, with one Starlette/AnyIO deprecation warning.
+- Frontend suite: 14 passed.
+- Vite production build: passed.
+- Local browser walkthrough: `SYN-019` review, coach dismissal and note, and JSON/HTML exports verified; no browser console warnings or errors were observed.
+- `git diff --check`: passed for tracked changes; Git reports line-ending conversion warnings.
+- `npm audit --audit-level=high`: found 0 vulnerabilities.
+- `pip-audit -r requirements-dev.txt`: no known vulnerabilities after updating pytest to a fixed release.
+- Gitleaks full-history and working-tree scans: passed after narrowing two historical synthetic test-literal false positives to exact fingerprints; generated ignored bytecode was excluded from the source scan.
+- CI secret/image scans and GitHub Actions execution: not yet verified on GitHub. Docker is unavailable in the local environment.
+- Cloud deployment, load test, independent security review, official-profile validation, and staging rollback: **not run**.
+
+## Readiness claim
+
+The current state is a **local MVP plus hosted synthetic-demo groundwork**, not a deployable production service. No known-bug-free or flaw-free claim is possible. Technical deployment readiness requires every open gate above to pass; customer demand and user-validated usability remain unvalidated under the current no-contact preference.

@@ -147,7 +147,7 @@ def test_file_inventory_and_static_warnings_include_evidence() -> None:
 
 
 def test_secret_like_text_is_redacted_in_findings() -> None:
-    secret = "synthetic-secret-987654"
+    secret = "demo"
     result = review(notebook_text=notebook(f"api_key = '{secret}'"))
     issue = next(item for item in result["findings"] if item["check_name"] == "Possible exposed credential")
     assert secret not in issue["evidence"]
