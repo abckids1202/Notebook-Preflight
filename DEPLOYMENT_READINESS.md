@@ -33,7 +33,7 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 
 ## Verification record
 
-- Python suite on commit `f21faedd08f460db6d08a9d2e213257877c8011f`: 40 passed, with one Starlette/AnyIO deprecation warning.
+- Python suite on the current local changes: 42 passed, with one Starlette/AnyIO deprecation warning.
 - Frontend suite: 15 passed across 3 files.
 - Vite production build: passed.
 - Local browser walkthrough: `SYN-019` review, coach dismissal and note, and JSON/HTML exports verified; no browser console warnings or errors were observed.
@@ -41,16 +41,16 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 - Results and export stage changes now move keyboard focus to the new section heading, and the findings form is no longer a live region; the concise completion notice remains announced. The frontend interaction test covers the focus handoff. This improves screen-reader navigation but is not a complete screen-reader audit.
 - Exploratory local throughput baseline (13 December 2026): one loopback Uvicorn worker reviewed only bundled synthetic `SYN-001`, with AI off. At 4 concurrent reviews, all 48 requests returned 200 (p50 19.20 ms, p95 25.53 ms, max 28.75 ms). At 8 concurrent reviews, all 96 returned 200 (p50 39.84 ms, p95 51.23 ms, max 52.18 ms). Every response reported `notebook_executed: false`. This short local run is not the required 30-minute staging workload, does not establish container memory headroom, and must not be used to claim hosted capacity.
 - Larger-input local baseline (13 December 2026): eight synthetic reviews, sent in two waves of four to one loopback Uvicorn worker, each used a 500-cell notebook (1,799,557 bytes), a 10,000-row CSV (180,014 bytes), and an approximately 2.0 MB request body. All eight returned 200; each reported `notebook_executed: false`. Observed p50 was 938.38 ms, nearest-rank p95 988.96 ms, and max 988.96 ms. The eight-request sample is too small for a reliable tail-latency estimate; this is exploratory local evidence, not the required 30-minute staging test or a memory-headroom measurement.
-- Reproducible load-runner smoke check (13 December 2026): `tools/validation/run_synthetic_load.py --concurrency 1 --duration-seconds 5` against loopback sent 1,058 bundled `SYN-001` requests; all returned 200, with zero invalid results, zero transport/response errors, and every review reporting `notebook_executed: false`. This confirms the runner's local workflow only; its short duration and small fixture do not satisfy staging performance gates.
+- Reproducible load-runner smoke check (13 December 2026): `tools/validation/run_synthetic_load.py --concurrency 1 --duration-seconds 5 --requests-per-second 4` against loopback sent 20 bundled `SYN-001` requests; all returned 200, with zero invalid results, zero transport/response errors, and every review reporting `notebook_executed: false` (p50 4.26 ms, p95 4.81 ms, max 4.94 ms). This confirms the runner's paced local workflow only; its short duration and small fixture do not satisfy staging performance gates.
 - Local hosted-mode HTTPS integration check: the static page and public health/readiness probes loaded; unauthenticated profile, fixture-catalog, individual-fixture, and review requests were rejected; a valid invite loaded protected data and reviewed `SYN-019`; `notebook_executed: false`, API no-store, modified-fixture rejection, and wrong-origin rejection were verified against a loopback server. The client trusted only the temporary test certificate; no cloud provider was involved.
 - Hosted browser journey: not verified. The temporary self-signed certificate triggers a browser security interstitial; continuing past it requires a user handoff. API/UI test coverage is not equivalent to a rendered hosted browser walkthrough.
 - `git diff --check`: passed for tracked changes; Git reports line-ending conversion warnings.
 - `npm audit --audit-level=high`: found 0 vulnerabilities.
 - `pip-audit -r requirements-dev.txt`: no known vulnerabilities after updating pytest to a fixed release.
 - Gitleaks full-history and working-tree scans: passed after narrowing two historical synthetic test-literal false positives to exact fingerprints; generated ignored bytecode was excluded from the source scan.
-- Latest GitHub Actions run [#14 for commit `f21faedd08f460db6d08a9d2e213257877c8011f`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824): all four jobs passed (backend, frontend, secrets, container). The backend job passed all 40 Python tests and pip-audit; frontend passed all 15 tests, npm audit, and the Vite build; Gitleaks and the Docker build plus configured Trivy high/critical scan passed. This is scoped CI evidence, not an independent security certification.
+- GitHub Actions run [#14 for source commit `f21faedd08f460db6d08a9d2e213257877c8011f`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824): all four jobs passed. It predates the request-rate limit added to the load runner; re-run CI on that change before treating it as verified. The earlier run's scans are scoped evidence, not an independent security certification.
 - Docker build and image scan were run in GitHub Actions; Docker is unavailable locally.
-- Synthetic load-runner unit tests: included in the 40-test Python suite above; local 5-second runner smoke check: passed.
+- Synthetic load-runner unit tests: included in the 42-test Python suite above; local 5-second runner smoke check: passed.
 - Cloud deployment, hosted 30-minute load test, independent security review, official-profile validation, and staging rollback: **not run**.
 
 ## Readiness claim

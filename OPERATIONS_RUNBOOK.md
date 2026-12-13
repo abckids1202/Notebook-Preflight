@@ -19,10 +19,10 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 Run a short local smoke check in another terminal:
 
 ```powershell
-python tools/validation/run_synthetic_load.py --concurrency 1 --duration-seconds 5
+python tools/validation/run_synthetic_load.py --concurrency 1 --duration-seconds 5 --requests-per-second 4
 ```
 
-For a longer local observation, increase duration up to 1800 seconds and concurrency up to 32. Stop the server with Ctrl+C when done. Local results describe only the tested machine, one-process setup, and SYN-001 request size; they do not establish hosted capacity or memory headroom. Do not point this runner at a hosted service unless hosting has been separately approved, a test invite is available, and the operator explicitly supplies `--allow-hosted --confirm-synthetic-only` with `NOTEBOOK_PREFLIGHT_TEST_INVITE` set in the operator's shell environment. The hosted staging gate below remains unverified.
+The runner defaults to at most 4 request starts per second and enforces an aggregate maximum of 100 per second; durations are capped at 1800 seconds and concurrency at 32 workers. Set the rate explicitly from a documented workload target before a longer run. Stop the server with Ctrl+C when done. Local results describe only the tested machine, one-process setup, and SYN-001 request size; they do not establish hosted capacity or memory headroom. Do not point this runner at a hosted service unless hosting has been separately approved, a test invite is available, and the operator explicitly supplies `--allow-hosted --confirm-synthetic-only` with `NOTEBOOK_PREFLIGHT_TEST_INVITE` set in the operator's shell environment. The hosted staging gate below remains unverified.
 
 ## Before staging
 

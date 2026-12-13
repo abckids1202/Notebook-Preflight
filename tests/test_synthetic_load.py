@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from tools.validation.run_synthetic_load import _load_local_fixture, validate_target
+from tools.validation.run_synthetic_load import RequestPacer, _load_local_fixture, parse_args, validate_target
 
 
 def test_load_fixture_is_the_bundled_synthetic_case() -> None:
@@ -50,3 +50,36 @@ def test_origin_rejects_credentials_paths_queries_and_fragments() -> None:
     ):
         with pytest.raises(ValueError, match="origin"):
             validate_target(target, allow_hosted=False, confirm_synthetic_only=False, invite="")
+
+
+def test_load_runner_uses_a_conservative_rate_limit_and_enforces_its_ceiling() -> None:
+    assert parse_args([]).requests_per_second == 4
+    assert parse_args(["--requests-per-second", "100"]).requests_per_second == 100
+    with pytest.raises(SystemExit):
+        parse_args(["--requests-per-second", "101"])
+
+
+def test_request_pacer_limits_aggregate_start_rate_without_backlog_bursts(monkeypatch) -> None:
+    import tools.validation.run_synthetic_load as load_runner
+
+    clock = [10.0]
+    starts = []
+
+    def sleep(seconds: float) -> None:
+        clock[0] += seconds
+        starts.append(clock[0])
+
+    monkeypatch.setattr(load_runner.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(load_runner.time, "sleep", sleep)
+    pacer = RequestPacer(2)
+
+    assert pacer.wait_for_slot(15.0)
+    assert pacer.wait_for_slot(12.0)
+    assert pacer.wait_for_slot(12.0)
+    assert starts == [10.5, 11.0]
+
+    clock[0] = 12.2
+    assert pacer.wait_for_slot(15.0)
+    assert starts == [10.5, 11.0]
+    assert pacer.wait_for_slot(15.0)
+    assert starts[-1] == pytest.approx(12.7)

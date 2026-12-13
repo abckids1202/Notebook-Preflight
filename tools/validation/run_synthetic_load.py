@@ -27,6 +27,7 @@ CORPUS = ROOT / "benchmarks" / "synthetic-v2"
 FIXTURE_ID = "SYN-001"
 MAX_CONCURRENCY = 32
 MAX_DURATION_SECONDS = 1800
+MAX_REQUESTS_PER_SECOND = 100
 REQUEST_TIMEOUT_SECONDS = 15
 
 
@@ -35,6 +36,27 @@ class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
         return None
+
+
+class RequestPacer:
+    """Cap aggregate request starts and avoid catch-up bursts after slow work."""
+
+    def __init__(self, requests_per_second: int) -> None:
+        self.interval = 1 / requests_per_second
+        self.next_start = time.monotonic()
+        self.lock = threading.Lock()
+
+    def wait_for_slot(self, stop_at: float) -> bool:
+        with self.lock:
+            now = time.monotonic()
+            scheduled = max(self.next_start, now)
+            if scheduled >= stop_at:
+                return False
+            self.next_start = scheduled + self.interval
+        delay = scheduled - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        return time.monotonic() < stop_at
 
 
 def _is_loopback(hostname: str) -> bool:
@@ -147,7 +169,7 @@ def _percentile(values: list[float], fraction: float) -> float | None:
     return ordered[index]
 
 
-def run_load(base_url: str, fixture: dict[str, Any], token: str, concurrency: int, duration_seconds: int, hosted: bool) -> dict[str, Any]:
+def run_load(base_url: str, fixture: dict[str, Any], token: str, concurrency: int, duration_seconds: int, requests_per_second: int, hosted: bool) -> dict[str, Any]:
     opener = urllib.request.build_opener(NoRedirectHandler())
     payload = {
         "profile_id": fixture["profile_id"],
@@ -170,10 +192,13 @@ def run_load(base_url: str, fixture: dict[str, Any], token: str, concurrency: in
     invalid_results = 0
     transport_errors = 0
     metrics_lock = threading.Lock()
+    pacer = RequestPacer(requests_per_second)
 
     def worker() -> None:
         nonlocal invalid_results, transport_errors
         while time.monotonic() < stop_at:
+            if not pacer.wait_for_slot(stop_at):
+                break
             started = time.perf_counter()
             try:
                 code, response = _request_json(opener, "POST", f"{base_url}/api/review", token, payload)
@@ -199,6 +224,7 @@ def run_load(base_url: str, fixture: dict[str, Any], token: str, concurrency: in
         "target_origin": base_url,
         "fixture_id": FIXTURE_ID,
         "concurrency": concurrency,
+        "requests_per_second_limit": requests_per_second,
         "duration_seconds": duration_seconds,
         "requests": len(latency_ms),
         "status_counts": status_counts,
@@ -219,6 +245,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="Service origin; loopback is the safe default.")
     parser.add_argument("--concurrency", type=int, default=4, help="Number of simultaneous synthetic review workers (1-32).")
     parser.add_argument("--duration-seconds", type=int, default=60, help="Run duration (1-1800 seconds; use 1800 for the staging gate).")
+    parser.add_argument("--requests-per-second", type=int, default=4, help="Maximum aggregate request start rate (1-100).")
     parser.add_argument("--allow-hosted", action="store_true", help="Explicitly allow a non-loopback HTTPS service target.")
     parser.add_argument("--confirm-synthetic-only", action="store_true", help="Confirm the remote load uses only the bundled SYN-001 fixture.")
     args = parser.parse_args(argv)
@@ -226,6 +253,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error(f"--concurrency must be between 1 and {MAX_CONCURRENCY}.")
     if not 1 <= args.duration_seconds <= MAX_DURATION_SECONDS:
         parser.error(f"--duration-seconds must be between 1 and {MAX_DURATION_SECONDS}.")
+    if not 1 <= args.requests_per_second <= MAX_REQUESTS_PER_SECOND:
+        parser.error(f"--requests-per-second must be between 1 and {MAX_REQUESTS_PER_SECOND}.")
     return args
 
 
@@ -240,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
             invite=invite,
         )
         fixture = _load_local_fixture()
-        result = run_load(base_url, fixture, invite if args.allow_hosted else "", args.concurrency, args.duration_seconds, hosted=args.allow_hosted)
+        result = run_load(base_url, fixture, invite if args.allow_hosted else "", args.concurrency, args.duration_seconds, args.requests_per_second, hosted=args.allow_hosted)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(json.dumps({"error": str(error)}))
         return 1
