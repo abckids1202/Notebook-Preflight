@@ -2,6 +2,7 @@
 
 **Status:** Pre-release; not deployed or available to invitees.
 **Release target:** Invite-only hosted synthetic demonstration.
+**Current direction:** Keep the demo local for now. These hosted release notes remain an inactive draft until a provider, account owner, and total spend cap are explicitly approved.
 
 ## Short description
 
