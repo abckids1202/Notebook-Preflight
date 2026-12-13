@@ -1,7 +1,7 @@
 # Deployment Readiness
 
 **Status reviewed:** 13 December 2026
-**Decision:** Not ready for real-file production use or public deployment. A provider-neutral hosted synthetic-demo foundation exists, but required profile, provider, scale, and independent-review gates are open.
+**Decision:** Not ready for the selected invite-only hosted synthetic-demo release or for real-file production use. A provider-neutral hosted foundation exists, but staging, provider, scale, accessibility, rollback, and independent-review gates remain open. A source-backed competition profile is not required for this synthetic-only demo; it is a gate for any future real-file/event-specific release.
 
 ## Implemented foundations
 
@@ -16,12 +16,14 @@
 
 ## Open production gates
 
-1. **Authoritative profile:** select one competition or assessment only when its official source establishes the relevant notebook/submission requirements. Record the source, cited clauses, review date, uncertainty, and permission to process relevant artifacts. Until then, keep hosted operation synthetic-only.
+1. **Future real-file profile:** before any real-file/event-specific release, select one competition or assessment only when its official source establishes relevant notebook/submission requirements. Record the source, cited clauses, review date, uncertainty, and permission to process relevant artifacts. This profile is not needed for the synthetic-only demo.
 2. **Hosting and network boundary:** select and approve a provider and region. Configure TLS termination, trusted proxy behavior, host/origin policy, edge-level abuse and rate limits, secret management, and a deployment path. The current container does not configure any cloud provider.
 3. **Capacity and reliability:** create a workload model using the declared maximum file, cell, row, and request sizes. Set the initial concurrency cap from that model, then test at twice the declared peak for 30 minutes. Require p95 review latency under 5 seconds at the supported limit, under 10 seconds at 2× load, fewer than 1% unexpected server errors, and at least 30% memory headroom. Report the test environment and measured limits; do not claim unbounded scale.
 4. **Security and privacy review:** complete dependency and image scans, secret scanning, API and browser security tests, and an independent professional review. Resolve all critical and high findings before real-file access. Verify that no notebook, CSV, report, invite, or note content enters logs, analytics, crash reports, persistent storage, or backups. Document the residual risks of bearer links, in-memory processing, provider logs, and TLS termination.
 5. **Feature and usability verification:** validate the complete browser workflow against the source-backed profile, including malformed and oversized inputs, exact checks, abstentions, coach dispositions, and both report exports. Complete keyboard, responsive, screen-reader, and contrast review with no blocking issues. Since interviews and usability research remain skipped, label this as internal accessibility/usability review, not user validation.
 6. **Operations:** add deploy/rollback instructions, configuration validation, health/readiness behavior, content-free monitoring, alert thresholds, incident response, retention statements, and a release checklist. Test failure and rollback in staging before any controlled production release.
+
+The provider-neutral procedures are drafted in [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md). They are not provider configuration and have not been exercised. The invite-only release remains blocked until the relevant staging, monitoring, and rollback steps are completed and evidenced.
 
 ## API and access behavior
 

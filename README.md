@@ -111,4 +111,5 @@ Tests cover exact checks, the 10,000-record CSV boundary and blank-record behavi
 - [`PROJECT_ASSESSMENT.md`](PROJECT_ASSESSMENT.md) — as-built feature status, test evidence, gaps, and project risks.
 - [`DEPLOYMENT_READINESS.md`](DEPLOYMENT_READINESS.md) — hosted-mode implementation status and remaining production gates.
 - [`RELEASE_NOTES.md`](RELEASE_NOTES.md) — draft positioning and release limits for the invite-only synthetic demo.
+- [`OPERATIONS_RUNBOOK.md`](OPERATIONS_RUNBOOK.md) — provider-neutral staging, invite, incident, and rollback procedures; not yet exercised.
 - [`PORTFOLIO.md`](PORTFOLIO.md) — portfolio case study, demo script, and interview-ready technical explanations.
