@@ -25,7 +25,7 @@ Interviews and outreach were skipped by founder preference. Demand, use, buyer i
 | Planning and evidence | PRD, workflow, architecture, roadmap, privacy/security, quality plan, customer-discovery notes, public evidence register, and coding-agent constraints. |
 | Packaging and CI | Multi-stage non-root Dockerfile with Alpine runtime and `/api/ready` health check. `.github/workflows/ci.yml` runs Python/frontend checks and dependency, Gitleaks history, and high/critical Trivy scans. Python requirements use bounded ranges rather than a lockfile. |
 
-The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. GitHub Actions run [#17](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49116016901) passed all four jobs on commit `d1949294da69aadf844ed311c889c140b9732012`; that commit adds a conservative aggregate request-rate limit to the synthetic load runner. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
+The current release work is on `codex/controlled-synthetic-release`, pushed to its upstream. GitHub Actions run [#19](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49117522637) passed all five jobs on commit `b1d7fee88443b5dc73df7a9050628622ecbba282`, including the new Chromium browser workflow. That commit adds local Playwright end-to-end and automated accessibility checks. Local generated caches, `node_modules`, `.env`, evaluation corpora, and datasets are ignored as configured.
 
 ## Feature status
 
@@ -68,7 +68,7 @@ The architecture document now labels report preview and official source-backed p
 
 | Command/check | Result |
 |---|---|
-| `python -m pytest -q` from project root | **42 passed**, one Starlette/AnyIO deprecation warning, on commit `d194929`. |
+| `python -m pytest -q` from project root | **42 passed**, one Starlette/AnyIO deprecation warning; GitHub Actions run #19 passed the same backend suite on commit `b1d7fee`. |
 | `npm test` from `frontend/` | **15 passed** across 3 files, including hosted invite API handling and invite-required UI. |
 | `npm run build` from `frontend/` | **Passed**; Vite transformed 31 modules. |
 | `npm run test:e2e` from `frontend/` | **2 passed** in local Chromium. The test ran `SYN-019`, recorded a coach disposition and note, and read both actual download files. Six desktop/mobile axe scans reported no WCAG A/AA violations; the 390×844 flow had no horizontal overflow. |
@@ -80,7 +80,7 @@ The architecture document now labels report preview and official source-backed p
 
 The v2 split is 20 development cases and 8 reserved holdout cases. Corpus documentation explicitly says the holdout is not blind because fixtures and evaluator were authored in the same work session. Several check types have only one case; many checks have no holdout examples. Therefore the benchmark shows conformance to authored examples only. It does not estimate real-world precision/recall or establish product utility.
 
-The frontend has both jsdom tests and a local Chromium E2E flow. The browser suite checked the desktop and mobile setup/findings/export states with axe; no violations appeared, and the 390×844 viewport had no horizontal overflow. It does not replace a manual screen-reader review or full cross-browser coverage. Local browser reviews also exercised keyboard interaction and corrected a low-contrast focus indicator. A separate local HTTPS integration check covered hosted API boundaries but did not render a deployed hosted journey. The new browser workflow and accessible-name fix still need a CI run. No real provider was called, no notebook was run, and no real student/competition files were used.
+The frontend has both jsdom tests and a local Chromium E2E flow. The browser suite checked the desktop and mobile setup/findings/export states with axe; no violations appeared, and the 390×844 viewport had no horizontal overflow. It does not replace a manual screen-reader review or full cross-browser coverage. Local browser reviews also exercised keyboard interaction and corrected a low-contrast focus indicator. A separate local HTTPS integration check covered hosted API boundaries but did not render a deployed hosted journey. GitHub Actions run [#19](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49117522637) passed all five jobs, including the browser workflow and accessible-name fix. No real provider was called, no notebook was run, and no real student/competition files were used.
 
 ## Main risks and gaps
 

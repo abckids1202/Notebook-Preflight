@@ -73,14 +73,14 @@ The repository's current checks produced on 13 December 2026:
 
 | Check | Result | What it supports |
 |---|---:|---|
-| Python suite | 42 passed; 1 Starlette/AnyIO deprecation warning | Latest local run on commit `d194929`, including hosted boundary, readiness, and rate-limiter checks |
+| Python suite | 42 passed; 1 Starlette/AnyIO deprecation warning | Local run and GitHub Actions run #19 on commit `b1d7fee`; backend suite includes hosted boundary, readiness, and rate-limiter checks |
 | Frontend suite | 15 passed across 3 files | Covers fixture workflow, local-mode guard, opt-in, hosted UI behavior, API invite handling, invite-required state, CSV error, and report state serialization |
 | Production frontend build | Passed; 31 modules transformed | Vite can produce the current frontend bundle |
 | Local browser E2E | 2 Playwright/Chromium tests passed | Completes keyboard fixture choice, real SYN-019 review, coach disposition/note, JSON/HTML downloads; no browser errors or external requests; six desktop/mobile axe scans found no WCAG A/AA violations, and a 390×844 viewport had no horizontal overflow |
 | `npm audit --audit-level=high` | 0 vulnerabilities reported | Current npm dependency audit result; not a security certification |
 | `pip-audit -r requirements-dev.txt` | No known vulnerabilities | Python dependencies resolve without known advisories after the pytest fix |
 | Gitleaks | Full history and Git-visible worktree passed with two exact synthetic-test false positives allowlisted | No other secret-like values were found; this is not a security certification |
-| GitHub Actions run [#17](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49116016901) | All four jobs passed on commit `d194929` | Backend (42 Python tests and pip-audit), frontend (15 tests, npm audit, Vite build), Gitleaks, Docker build, and configured Trivy high/critical scan passed; this is not a security certification |
+| GitHub Actions run [#19](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49117522637) | All five jobs passed on commit `b1d7fee` | Backend (42 Python tests and pip-audit), frontend (15 tests, npm audit, Vite build), Gitleaks, Docker build and configured Trivy high/critical scan, plus 2 Playwright/Chromium E2E tests with six axe scans passed; this is not a security certification |
 | Local load-runner smoke check | 20 SYN-001 requests, all 200, zero invalid responses/errors | Five-second loopback run, paced at 4 request starts/second; this does not establish hosted capacity or memory headroom |
 | Synthetic-v2 stored baseline | 28 of 28 case outputs matched authored status, finding code, and evidence expectations | The implementation conforms to these authored fixtures |
 
