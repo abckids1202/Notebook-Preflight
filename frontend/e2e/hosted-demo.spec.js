@@ -127,10 +127,10 @@ test("valid hosted invite completes exact-fixture review and both exports", asyn
   expect(html).toContain("Notebook executed: no.");
   expect(html).toContain("Customer demand not validated");
 
-  await expect.poll(() => authByPath.get("/api/profile")).toMatch(/^Bearer /);
-  await expect.poll(() => authByPath.get("/api/fixtures")).toMatch(/^Bearer /);
-  await expect.poll(() => authByPath.get("/api/fixtures/SYN-019")).toMatch(/^Bearer /);
-  await expect.poll(() => authByPath.get("/api/review")).toMatch(/^Bearer /);
+  await expect.poll(() => authByPath.get("/api/profile")).toBe(`Bearer ${token}`);
+  await expect.poll(() => authByPath.get("/api/fixtures")).toBe(`Bearer ${token}`);
+  await expect.poll(() => authByPath.get("/api/fixtures/SYN-019")).toBe(`Bearer ${token}`);
+  await expect.poll(() => authByPath.get("/api/review")).toBe(`Bearer ${token}`);
   await expect.poll(() => authByPath.get("/api/health")).toBe("");
   expect(browserErrors).toEqual([]);
   expect(externalRequests).toEqual([]);
