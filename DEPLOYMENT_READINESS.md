@@ -11,7 +11,7 @@
 - Hosted review accepts only the exact bundled synthetic fixture contents. It disables AI and arbitrary local-file review. The profile endpoint reports `official_profile_ready: false`.
 - Request bodies are bounded; review concurrency is capped per worker; responses include security headers, and API responses are marked no-store.
 - A non-root, multi-stage Dockerfile with an Alpine Python runtime, container health check, and readiness endpoint is present. The runtime image upgrades available base OS packages during build and removes pip tooling after installing runtime dependencies. Readiness fails if bundled fixture files are missing or outside the corpus.
-- Latest GitHub Actions run [#14 for commit `f21faedd08f460db6d08a9d2e213257877c8011f`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824) passed the backend, frontend, secrets, and container jobs. These scoped scans do not certify the image as vulnerability-free or the service as secure.
+- Latest GitHub Actions run [#17 for commit `d1949294da69aadf844ed311c889c140b9732012`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49116016901) passed the backend, frontend, secrets, and container jobs. These scoped scans do not certify the image as vulnerability-free or the service as secure.
 - The UI uses same-origin API paths in builds and a Vite proxy for local development. The current colors and simplified layout are preserved.
 
 ## Open production gates
@@ -33,7 +33,7 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 
 ## Verification record
 
-- Python suite on the current local changes: 42 passed, with one Starlette/AnyIO deprecation warning.
+- Python suite on commit `d1949294da69aadf844ed311c889c140b9732012`: 42 passed, with one Starlette/AnyIO deprecation warning.
 - Frontend suite: 15 passed across 3 files.
 - Vite production build: passed.
 - Local browser walkthrough: `SYN-019` review, coach dismissal and note, and JSON/HTML exports verified; no browser console warnings or errors were observed.
@@ -48,7 +48,7 @@ Invite links are bearer credentials and can be replayed until expiry. There is n
 - `npm audit --audit-level=high`: found 0 vulnerabilities.
 - `pip-audit -r requirements-dev.txt`: no known vulnerabilities after updating pytest to a fixed release.
 - Gitleaks full-history and working-tree scans: passed after narrowing two historical synthetic test-literal false positives to exact fingerprints; generated ignored bytecode was excluded from the source scan.
-- GitHub Actions run [#14 for source commit `f21faedd08f460db6d08a9d2e213257877c8011f`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49114560824): all four jobs passed. It predates the request-rate limit added to the load runner; re-run CI on that change before treating it as verified. The earlier run's scans are scoped evidence, not an independent security certification.
+- GitHub Actions run [#17 for source commit `d1949294da69aadf844ed311c889c140b9732012`](https://github.com/abckids1202/Notebook-Preflight/actions/runs/49116016901): all four jobs passed after adding the aggregate load-runner rate limit. Backend tests and dependency audit, frontend tests/build/audit, secret scan, Docker build, and configured high/critical image scan passed. These are scoped checks, not an independent security certification.
 - Docker build and image scan were run in GitHub Actions; Docker is unavailable locally.
 - Synthetic load-runner unit tests: included in the 42-test Python suite above; local 5-second runner smoke check: passed.
 - Cloud deployment, hosted 30-minute load test, independent security review, official-profile validation, and staging rollback: **not run**.
