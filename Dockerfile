@@ -22,6 +22,6 @@ RUN addgroup -S -g 10001 notebook-preflight \
     && adduser -S -D -H -u 10001 -G notebook-preflight notebook-preflight \
     && chown -R notebook-preflight:notebook-preflight /app
 USER 10001:10001
-EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready', timeout=3)"]
-CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 10000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["python", "-c", "import urllib.request; from backend.serve import listen_port; urllib.request.urlopen(f'http://127.0.0.1:{listen_port()}/api/ready', timeout=3)"]
+CMD ["python", "-m", "backend.serve"]

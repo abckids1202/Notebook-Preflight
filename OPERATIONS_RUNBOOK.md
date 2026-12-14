@@ -26,10 +26,10 @@ The runner defaults to at most 4 request starts per second and enforces an aggre
 
 ## Before staging
 
-1. Obtain provider, region, budget, account-owner, and data-location approval. Review provider terms and age requirements with a parent/guardian.
+1. The adult account owner reviews provider terms, account eligibility, data location, logging/retention, and incident obligations. Record the approved monthly operating allowance, including expected taxes and usage. Configure billing alerts at 50%, 80%, and 100% of that allowance where available; the adult owner checks usage and disables the service at the allowance. This is manual cost control, not a hard provider-enforced cap. Do not proceed if that residual overage risk is unacceptable.
 2. Build from the reviewed commit and record the immutable image digest. Require the GitHub Actions backend, frontend, secret-scan, and container-scan jobs to pass for that commit.
 3. Configure `NOTEBOOK_PREFLIGHT_MODE=hosted`, `NOTEBOOK_PREFLIGHT_ALLOWED_HOSTS`, `NOTEBOOK_PREFLIGHT_PUBLIC_ORIGIN` with HTTPS, and a randomly generated `NOTEBOOK_PREFLIGHT_INVITE_SIGNING_KEY` of at least 32 bytes. Store the key in provider secret management; never place it in the image, browser bundle, logs, or repository.
-4. Put the service behind provider-managed TLS and an edge abuse/rate limit. Permit application traffic only from the trusted proxy. Do not trust forwarded host/protocol headers from arbitrary clients.
+4. Put the service behind provider-managed TLS and verify an edge abuse/rate limit. If the selected provider cannot enforce an appropriate control, keep the service undeployed until an approved edge control or separately reviewed application-level limit is available. Permit application traffic only from the trusted proxy. Do not trust forwarded host/protocol headers from arbitrary clients.
 5. Disable request/response body capture, query-string capture, authorization-header capture, analytics, and crash dumps that could contain request data. Permit only content-free operational metrics such as counts, status codes, duration, memory, health, and readiness.
 6. Keep the initial deployment to one worker until capacity tests establish a safe multi-worker model. The current in-process review cap is per worker and does not limit aggregate traffic across workers.
 

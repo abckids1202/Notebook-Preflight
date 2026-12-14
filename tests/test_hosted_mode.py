@@ -10,6 +10,7 @@ import backend.app as app_module
 from backend.app import create_app
 from backend.invites import InvalidInvite, create_invite, verify_invite
 from backend.runtime import RuntimeConfigurationError, RuntimeSettings
+from backend.serve import listen_port
 
 
 def hosted_settings(**overrides) -> RuntimeSettings:
@@ -144,3 +145,17 @@ def test_readiness_succeeds_when_the_fixture_corpus_is_complete() -> None:
         response = client.get("/api/ready")
     assert response.status_code == 200
     assert response.json() == {"ready": True}
+
+
+@pytest.mark.parametrize(
+    ("environment", "expected"),
+    [({}, 10000), ({"PORT": "8000"}, 8000), ({"PORT": "65535"}, 65535)],
+)
+def test_container_port_uses_platform_value_or_render_default(environment, expected) -> None:
+    assert listen_port(environment) == expected
+
+
+@pytest.mark.parametrize("value", ["", "abc", "0", "65536", "-1"])
+def test_container_port_rejects_invalid_values(value) -> None:
+    with pytest.raises(ValueError, match="PORT must be an integer"):
+        listen_port({"PORT": value})
